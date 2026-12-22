@@ -24,7 +24,7 @@ jobs:
             bash -lc '
               set -euxo pipefail
               apt-get update
-              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl make file
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl make file libmpc3
               export PS2DEV=/opt/ps2dev
               export PS2SDK="$PS2DEV/ps2sdk"
               export GSKIT="$PS2DEV/gsKit"
