@@ -9,4 +9,4 @@ O arquivo `lostrealms.tar.gz` preserva os fontes originais:
 
 O workflow em `.github/workflows/build.yml` compila o ELF e publica o artefato `lostrealms-elf`.
 
-Build trigger: 2026-12-22T19:56:57.423Z
+Build trigger: 2026-12-22T20:03:00Z
