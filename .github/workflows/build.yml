@@ -21,7 +21,7 @@ jobs:
             -v "$PWD:/src" \
             -w /src/buildsrc \
             ps2dev/ps2dev:latest \
-            sh -lc 'echo "PS2DEV=$PS2DEV"; echo "PS2SDK=$PS2SDK"; export GSKIT="$PS2DEV/gsKit"; make clean; make V=1'
+            sh -lc 'apk add --no-cache make && echo "PS2DEV=$PS2DEV"; echo "PS2SDK=$PS2SDK"; export GSKIT="$PS2DEV/gsKit"; make clean; make V=1'
       - name: Verificar ELF
         run: |
           test -s buildsrc/lostrealms.elf
