@@ -8,3 +8,5 @@ O arquivo `lostrealms.tar.gz` preserva os fontes originais:
 - `LEIAME.md`
 
 O workflow em `.github/workflows/build.yml` compila o ELF e publica o artefato `lostrealms-elf`.
+
+Build trigger: 2026-12-22T19:56:57.423Z
