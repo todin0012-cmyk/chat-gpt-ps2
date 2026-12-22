@@ -1,0 +1,31 @@
+name: Compilar Lost Realms (PS2)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar fontes
+        run: |
+          mkdir -p /tmp/lostrealms
+          tar -xzf lostrealms.tar.gz -C /tmp/lostrealms
+
+      - name: Compilar com PS2DEV / PS2SDK
+        run: |
+          docker run --rm \
+            -v "$PWD:/src" \
+            -w /src \
+            ps2dev/ps2dev:latest \
+            sh -lc 'echo "PS2DEV=$PS2DEV"; echo "PS2SDK=$PS2SDK"; ls -la "$PS2DEV"; cd /tmp/lostrealms 2>/dev/null || true; tar -xzf /src/lostrealms.tar.gz -C /tmp/lostrealms; export GSKIT="$PS2DEV/gsKit"; make clean; make V=1'
+
+      - name: Publicar ELF
+        uses: actions/upload-artifact@v4
+        with:
+          name: lostrealms-elf
+          path: /tmp/lostrealms/lostrealms.elf
+          if-no-files-found: error
