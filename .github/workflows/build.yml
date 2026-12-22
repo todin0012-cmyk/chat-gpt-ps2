@@ -15,13 +15,30 @@ jobs:
           tar -xzf lostrealms.tar.gz -C buildsrc
           test -f buildsrc/src/main.c
           test -f buildsrc/Makefile
-      - name: Compilar com PS2DEV / PS2SDK
+      - name: Instalar toolchain oficial e compilar
         run: |
           docker run --rm \
             -v "$PWD:/src" \
             -w /src/buildsrc \
-            ps2dev/ps2dev:latest \
-            sh -lc 'apk add --no-cache make && echo "PS2DEV=$PS2DEV"; echo "PS2SDK=$PS2SDK"; export GSKIT="$PS2DEV/gsKit"; make clean; make V=1'
+            ubuntu:24.04 \
+            bash -lc '
+              set -euxo pipefail
+              apt-get update
+              DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl make file
+              export PS2DEV=/opt/ps2dev
+              export PS2SDK="$PS2DEV/ps2sdk"
+              export GSKIT="$PS2DEV/gsKit"
+              mkdir -p "$PS2DEV"
+              curl -fL --retry 3 https://github.com/ps2dev/ps2dev/releases/download/v2.0.0/ps2dev-ubuntu-latest.tar.gz -o /tmp/ps2dev.tar.gz
+              tar -xzf /tmp/ps2dev.tar.gz --strip-components 1 -C "$PS2DEV"
+              export PATH="$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin:$PATH"
+              command -v mips64r5900el-ps2-elf-gcc
+              test -f "$GSKIT/lib/libgskit.a"
+              make clean
+              make V=1
+              test -s lostrealms.elf
+              file lostrealms.elf
+            '
       - name: Verificar ELF
         run: |
           test -s buildsrc/lostrealms.elf
