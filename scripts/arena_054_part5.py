@@ -2,6 +2,15 @@
 p=src/'ui.c'
 old='''    const float x0=8.0f, y0=74.0f, cw=84.0f, ch=82.0f, gx=6.0f, gy=7.0f;'''
 rep(p,old,'''    const float x0=8.0f, y0=70.0f, cw=84.0f, ch=62.0f, gx=6.0f, gy=5.0f;''')
+rep(p,'panel(x,y,cw,ch,c->r/2,c->g/2,c->b/2);','gfx_rect(x,y,cw,ch,c->r/2,c->g/2,c->b/2);')
+rep(p,'int pulse=tri(a->t+i*3,32);','')
+rep(p,`        if(i!=20){
+            if(i%5==0) gfx_rect(x+52,y+18,3,30,205,205,215);
+            else if(i%5==1) gfx_rect(x+51,y+18,8,9,180,155,105);
+            else if(i%5==2) gfx_rect(x+53,y+17,3,22,215,220,235);
+            else if(i%5==3) gfx_rect(x+52,y+18,7,5,235,155,75);
+            else gfx_rect(x+53,y+18,5,18,clampi(c->r+35),clampi(c->g+35),clampi(c->b+35));
+        }`,'')
 rep(p,'int row=i/7,col=i%7;','int row=i/7,col=i%7;')
 rep(p,'    for(i=0;i<4;i++){float xx=x+48+i*(w-58)/4.0f;font_text(xx,y+27,1.5f,labels[i],190,195,205);bar(xx,y+43,(w-72)/4.0f,v[i],c->r,c->g,c->b);}','''    for(i=0;i<4;i++){float xx=x+48+i*(w-58)/4.0f;font_text(xx,y+27,1.5f,labels[i],190,195,205);bar(xx,y+43,(w-72)/4.0f,v[i],c->r,c->g,c->b);}
     font_text(x+48,y+54,1.3f,g_weapon_names[g_weapon_pairs[ch][0]],210,220,235); font_text(x+48+w*.48f,y+54,1.3f,g_weapon_names[g_weapon_pairs[ch][1]],210,220,235);''')
