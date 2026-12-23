@@ -1,0 +1,54 @@
+name: Build Arena PS2 0.3.3 Expansao dos Reinos
+on:
+  push:
+    paths:
+      - 'scripts/add_arena_033_expansion.py'
+      - '.github/workflows/build-arena-033.yml'
+      - 'ARENA_PS2_0.3.1_CORRIGIDO.zip'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract corrected source
+        run: |
+          set -euxo pipefail
+          mkdir -p buildsrc
+          unzip -q ARENA_PS2_0.3.1_CORRIGIDO.zip -d buildsrc
+          test -f buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE/Makefile
+      - name: Apply 0.3.3 expansion and run host tests
+        run: |
+          set -euxo pipefail
+          python3 scripts/add_arena_033_expansion.py buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE
+          cd buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE
+          sh scripts/test_host.sh
+      - name: Compile with PS2DEV
+        run: |
+          set -euxo pipefail
+          docker run --rm -v "$PWD:/workspace" -w /workspace/buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE ubuntu:24.04 bash -lc '
+            set -euxo pipefail
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl make file libmpc3
+            export PS2DEV=/opt/ps2dev
+            export PS2SDK="$PS2DEV/ps2sdk"
+            export GSKIT="$PS2DEV/gsKit"
+            mkdir -p "$PS2DEV"
+            curl -fL --retry 3 https://github.com/ps2dev/ps2dev/releases/download/v2.0.0/ps2dev-ubuntu-latest.tar.gz -o /tmp/ps2dev.tar.gz
+            tar -xzf /tmp/ps2dev.tar.gz --strip-components 1 -C "$PS2DEV"
+            export PATH="$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin:$PATH"
+            command -v mips64r5900el-ps2-elf-gcc
+            make clean || true
+            make V=1
+            ELF="$(find . -type f -iname "*.elf" -print -quit)"
+            test -n "$ELF"
+            cp "$ELF" /workspace/ARENA_PS2_0.3.3_EXPANSAO.ELF
+            file /workspace/ARENA_PS2_0.3.3_EXPANSAO.ELF
+            test -s /workspace/ARENA_PS2_0.3.3_EXPANSAO.ELF
+          '
+      - name: Upload ELF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arena-PS2-0.3.3-Expansao-dos-Reinos-ELF
+          path: ARENA_PS2_0.3.3_EXPANSAO.ELF
+          if-no-files-found: error
