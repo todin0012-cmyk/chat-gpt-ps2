@@ -74,8 +74,9 @@ jobs:
             cp "$ELF" /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF
             file /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF
             readelf -h /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF
-            strings /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF | grep -q "rom0:LIBSD"
-            strings /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF | grep -q "0.3.6: INICIANDO AUDSRV"
+            strings /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF > /tmp/arena36-strings.txt
+            grep -q "rom0:LIBSD" /tmp/arena36-strings.txt
+            grep -q "0.3.6: INICIANDO AUDSRV" /tmp/arena36-strings.txt
             test -s /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF
           '
       - name: Upload ELF artifact
