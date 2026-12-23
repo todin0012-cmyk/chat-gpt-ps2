@@ -84,7 +84,6 @@ rep(p,'    if (p->weapon_active) {\n        gfx_rect(p->weapon_x - p->weapon_vx*
     }''')
 rep(p,'    draw_platforms(g);\n    for (i = 0; i < MAX_PLAYERS; i++)','''    draw_platforms(g);
     if(g->pickup_active && g->pickup_timer<=0) {
-        int pulse=(g->frame/5)%2;
         gfx_rect(g->pickup_x-2,g->pickup_y-2,24,24,245,190,85);
         gfx_rect(g->pickup_x,g->pickup_y,20,20,220,65,125);
         gfx_rect(g->pickup_x+7,g->pickup_y+7,6,6,255,245,220);
