@@ -4,13 +4,13 @@ old='''    const float x0=8.0f, y0=74.0f, cw=84.0f, ch=82.0f, gx=6.0f, gy=7.0f;'
 rep(p,old,'''    const float x0=8.0f, y0=70.0f, cw=84.0f, ch=62.0f, gx=6.0f, gy=5.0f;''')
 rep(p,'panel(x,y,cw,ch,c->r/2,c->g/2,c->b/2);','gfx_rect(x,y,cw,ch,c->r/2,c->g/2,c->b/2);')
 rep(p,'int pulse=tri(a->t+i*3,32);','')
-rep(p,`        if(i!=20){
+rep(p,'''        if(i!=20){
             if(i%5==0) gfx_rect(x+52,y+18,3,30,205,205,215);
             else if(i%5==1) gfx_rect(x+51,y+18,8,9,180,155,105);
             else if(i%5==2) gfx_rect(x+53,y+17,3,22,215,220,235);
             else if(i%5==3) gfx_rect(x+52,y+18,7,5,235,155,75);
             else gfx_rect(x+53,y+18,5,18,clampi(c->r+35),clampi(c->g+35),clampi(c->b+35));
-        }`,'')
+        }''','')
 rep(p,'int row=i/7,col=i%7;','int row=i/7,col=i%7;')
 rep(p,'gfx_rect(x+34,y+22,16,27,clampi(c->r/2),clampi(c->g/2),clampi(c->b/2));\n        gfx_rect(x+35,y+12,14,13,c->r,c->g,c->b);\n        gfx_rect(x+32,y+24,5,13,clampi(c->r+25),clampi(c->g+25),clampi(c->b+25));\n        gfx_rect(x+47,y+24,5,13,clampi(c->r+25),clampi(c->g+25),clampi(c->b+25));','''gfx_rect(x+40,y+20,16,21,clampi(c->r/2),clampi(c->g/2),clampi(c->b/2));\n        gfx_rect(x+41,y+10,14,13,c->r,c->g,c->b);''')
 rep(p,'font_text_center(x+cw/2,y+58,1.8f,c->name,c->r,c->g,c->b);\n        gfx_rect(x+8,y+ch-8,cw-16,2,45+pulse/4,48+pulse/5,58+pulse/6);','font_text_center(x+cw/2,y+46,1.8f,c->name,c->r,c->g,c->b);')
