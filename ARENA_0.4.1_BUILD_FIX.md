@@ -1,0 +1,1 @@
+The graphics rebuild workflow installs `make` inside the ps2dev container before invoking the PS2SDK Makefile. The source patch only edits the renderer; audio implementation files remain unchanged and are checksum-verified.
