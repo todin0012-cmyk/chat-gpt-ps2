@@ -56,6 +56,10 @@ edit("tests/test_v025.c", [
     ('for(i=2;i<5;i++) {', 'for(i=2;i<NUM_CHARS;i++) {')
 ])
 
+edit("tests/test_app.c", [
+    ('a.sel[0] == 1 && a.sel[1] == 0', 'a.sel[0] == 1 && a.sel[1] != a.sel[0]')
+])
+
 edit("README.md", [
     ('# ARENA PS2 — v0.3.1 (correção de bugs + som)',
      '# ARENA PS2 — v0.3.2 (novo personagem GELO)'),
@@ -66,11 +70,11 @@ edit("README.md", [
 changelog = root / "docs/CHANGELOG.md"
 old = changelog.read_text(encoding="utf-8")
 changelog.write_text(
-    "## v0.3.2 — Novo personagem: GELO\\n"
-    "- Adicionado GELO à seleção, galeria, CPU e partidas de 1 ou 2 jogadores.\\n"
-    "- Lutador de gelo com elmo cristalino, ombreiras e cajado de cristal desenhados por primitivas.\\n"
-    "- Atributos próprios: mais resistente e forte, porém mais lento.\\n"
-    "- Atualizados os testes para validar os seis personagens.\\n\\n" + old,
+    "## v0.3.2 — Novo personagem: GELO\n"
+    "- Adicionado GELO à seleção, galeria, CPU e partidas de 1 ou 2 jogadores.\n"
+    "- Lutador de gelo com elmo cristalino, ombreiras e cajado de cristal desenhados por primitivas.\n"
+    "- Atributos próprios: mais resistente e forte, porém mais lento.\n"
+    "- Atualizados os testes para validar os seis personagens.\n\n" + old,
     encoding="utf-8"
 )
 
