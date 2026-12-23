@@ -1,0 +1,81 @@
+name: Arena PS2 0.4.2 - Content integration with new graphics
+on:
+  push:
+    branches: [arena-graphics-rebuild]
+  workflow_dispatch:
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Extract content-complete 0.4.0 source and apply 0.4.1 fighter graphics
+        run: |
+          set -euo pipefail
+          mkdir work
+          unzip -q arena-ps2-0.4.0.zip -d work
+          SRC="$(find work -maxdepth 3 -name Makefile -print -quit | xargs -r dirname)"
+          test -n "$SRC"
+          python3 scripts/rebuild_graphics_041.py "$SRC/src/render.c"
+          for character in NIMBO TORRAO LILY BRASA VESPER; do grep -q "$character" "$SRC/src/game.c"; done
+          grep -q 'JARDIM LUNAR' "$SRC/src/ui.c"
+          grep -q 'SELECIONE A ARENA' "$SRC/src/ui.c"
+          cd "$SRC"
+          sh scripts/test_host.sh
+  ps2-build:
+    runs-on: ubuntu-latest
+    container: ps2dev/ps2dev:latest
+    steps:
+      - name: Install archive tools
+        run: apk add --no-cache zip unzip coreutils python3 make
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Extract and integrate content with upgraded fighter renderer
+        run: |
+          set -euo pipefail
+          mkdir work
+          unzip -q arena-ps2-0.4.0.zip -d work
+          SRC="$(find work -maxdepth 3 -name Makefile -print -quit | xargs -r dirname)"
+          test -n "$SRC"
+          echo "SRC=$SRC" >> "$GITHUB_ENV"
+          sha256sum "$SRC"/src/audio*.c > /tmp/audio.before
+          python3 scripts/rebuild_graphics_041.py "$SRC/src/render.c"
+          sha256sum "$SRC"/src/audio*.c > /tmp/audio.after
+          diff -u /tmp/audio.before /tmp/audio.after
+          for character in NIMBO TORRAO LILY BRASA VESPER; do grep -q "$character" "$SRC/src/game.c"; done
+          grep -q 'JARDIM LUNAR' "$SRC/src/ui.c"
+          grep -q 'SELECIONE A ARENA' "$SRC/src/ui.c"
+          grep -q 'Braco dianteiro articulado' "$SRC/src/render.c"
+      - name: Build ELF with sound
+        run: |
+          set -euo pipefail
+          cd "$SRC"
+          make clean all SOUND=1 > build-audio.log 2>&1 || { tail -n 120 build-audio.log; exit 1; }
+          test -s arena.elf
+          cp arena.elf /tmp/ARENA_PS2_0.4.2_COM_SOM.ELF
+      - name: Build ELF without sound
+        run: |
+          set -euo pipefail
+          cd "$SRC"
+          make clean all SOUND=0 > build-silent.log 2>&1 || { tail -n 120 build-silent.log; exit 1; }
+          test -s arena.elf
+          cp arena.elf /tmp/ARENA_PS2_0.4.2_SEM_SOM.ELF
+      - name: Package both ELFs and verification records
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/arena042
+          cp /tmp/ARENA_PS2_0.4.2_COM_SOM.ELF /tmp/arena042/
+          cp /tmp/ARENA_PS2_0.4.2_SEM_SOM.ELF /tmp/arena042/
+          cp "$SRC/src/render.c" /tmp/arena042/render_graphics_041.c
+          cp "$SRC/src/game.c" "$SRC/src/game.h" "$SRC/src/ui.c" "$SRC/src/app.c" /tmp/arena042/
+          cp "$SRC"/build-audio.log "$SRC"/build-silent.log /tmp/arena042/
+          cp /tmp/audio.before /tmp/arena042/audio_sources_sha256.txt
+          (cd /tmp && zip -qr ARENA_PS2_0.4.2_CONTENT_INTEGRATION.zip arena042)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARENA-PS2-0.4.2-CONTENT-INTEGRATION
+          path: /tmp/ARENA_PS2_0.4.2_CONTENT_INTEGRATION.zip
+          if-no-files-found: error
+          retention-days: 30
