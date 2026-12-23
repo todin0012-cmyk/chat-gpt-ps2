@@ -24,6 +24,17 @@ jobs:
           test -f "$ROOT/src/audio_ps2.c"
           test -f "$ROOT/src/audio_core.c"
 
+      - name: Preserve original 0.4.0 source for inspection
+        run: |
+          set -euxo pipefail
+          zip -qr /tmp/Arena-PS2-0.4.0-Original-Source.zip buildsrc/arena-ps2
+      - name: Upload original 0.4.0 source
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arena-PS2-0.4.0-Original-Source
+          path: /tmp/Arena-PS2-0.4.0-Original-Source.zip
+          if-no-files-found: error
+
       - name: Restore 0.3.3 characters and arenas, then 0.3.4/0.3.6 systems
         run: |
           set -euxo pipefail
