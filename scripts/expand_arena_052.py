@@ -254,8 +254,9 @@ r'''static void stats_panel(float x,float y,float w,int ch,int owner)
     static const char *const labels[4]={"VEL","PULO","FORCA","PESO"};
     int i;
     panel(x,y,w,66,owner?210:85,owner?95:165,owner?75:205);
-    font_text(x+9,y+5,2.5f,c->name,c->r,c->g,c->b);
-    for(i=0;i<4;i++){float xx=x+9+i*(w-18)/4.0f;font_text(xx,y+27,1.5f,labels[i],190,195,205);gfx_rect(xx,y+43,(w-30)/4.0f,5,38,42,52);gfx_rect(xx,y+43,(w-30)/4.0f*(v[i]>1?1:(v[i]<0?0:v[i])),5,c->r,c->g,c->b);}
+    render_character(x+8,y+5,0.95f,ch,1,0,0);
+    font_text(x+48,y+5,2.5f,c->name,c->r,c->g,c->b);
+    for(i=0;i<4;i++){float xx=x+48+i*(w-58)/4.0f;font_text(xx,y+27,1.5f,labels[i],190,195,205);bar(xx,y+43,(w-72)/4.0f,v[i],c->r,c->g,c->b);}
 }''')
 replace_function(p,"static void draw_select(","static void draw_pause(",
 r'''static void draw_select(const App *a)
@@ -277,7 +278,18 @@ r'''static void draw_select(const App *a)
         int pulse=tri(a->t+i*3,32);
         panel(x,y,cw,ch,c->r/2,c->g/2,c->b/2);
         gfx_rect(x+4,y+4,cw-8,3,c->r,c->g,c->b);
-        render_character(x+cw/2-PLAYER_W*.62f,y+7,1.25f,i,1,0,0);
+        /* Icone leve de silhueta: evita desenhar 21 modelos completos no mesmo frame. */
+        gfx_rect(x+34,y+22,16,27,clampi(c->r/2),clampi(c->g/2),clampi(c->b/2));
+        gfx_rect(x+35,y+12,14,13,c->r,c->g,c->b);
+        gfx_rect(x+32,y+24,5,13,clampi(c->r+25),clampi(c->g+25),clampi(c->b+25));
+        gfx_rect(x+47,y+24,5,13,clampi(c->r+25),clampi(c->g+25),clampi(c->b+25));
+        if(i!=20){
+            if(i%5==0) gfx_rect(x+52,y+18,3,30,205,205,215);
+            else if(i%5==1) gfx_rect(x+51,y+18,8,9,180,155,105);
+            else if(i%5==2) gfx_rect(x+53,y+17,3,22,215,220,235);
+            else if(i%5==3) gfx_rect(x+52,y+18,7,5,235,155,75);
+            else gfx_rect(x+53,y+18,5,18,clampi(c->r+35),clampi(c->g+35),clampi(c->b+35));
+        }
         font_text_center(x+cw/2,y+58,1.8f,c->name,c->r,c->g,c->b);
         gfx_rect(x+8,y+ch-8,cw-16,2,45+pulse/4,48+pulse/5,58+pulse/6);
     }
