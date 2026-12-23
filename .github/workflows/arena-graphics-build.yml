@@ -1,0 +1,82 @@
+name: Arena PS2 0.4.1 - Graphics rebuild and PS2 compile
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/rebuild_graphics_041.py'
+      - 'arena-ps2-0.4.0.zip'
+      - '.github/workflows/arena-graphics-build.yml'
+  workflow_dispatch:
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Prepare source and apply graphics-only patch
+        run: |
+          set -euo pipefail
+          mkdir work
+          unzip -q arena-ps2-0.4.0.zip -d work
+          SRC="$(find work -maxdepth 3 -name Makefile -print -quit | xargs -r dirname)"
+          test -n "$SRC"
+          sha256sum "$SRC"/src/audio*.c > /tmp/audio.before
+          python3 scripts/rebuild_graphics_041.py "$SRC/src/render.c"
+          sha256sum "$SRC"/src/audio*.c > /tmp/audio.after
+          diff -u /tmp/audio.before /tmp/audio.after
+          cd "$SRC"
+          sh scripts/test_host.sh
+  ps2-build:
+    runs-on: ubuntu-latest
+    container: ps2dev/ps2dev:latest
+    steps:
+      - name: Install archive tools
+        run: apk add --no-cache zip unzip coreutils python3
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Extract and patch graphics source
+        run: |
+          set -euo pipefail
+          mkdir work
+          unzip -q arena-ps2-0.4.0.zip -d work
+          SRC="$(find work -maxdepth 3 -name Makefile -print -quit | xargs -r dirname)"
+          test -n "$SRC"
+          echo "SRC=$SRC" >> "$GITHUB_ENV"
+          sha256sum "$SRC"/src/audio*.c > /tmp/audio.before
+          python3 scripts/rebuild_graphics_041.py "$SRC/src/render.c"
+          sha256sum "$SRC"/src/audio*.c > /tmp/audio.after
+          diff -u /tmp/audio.before /tmp/audio.after
+          grep -q 'Braco dianteiro articulado' "$SRC/src/render.c"
+      - name: Compile PS2 ELF with audio enabled
+        run: |
+          set -euo pipefail
+          cd "$SRC"
+          make clean all SOUND=1 > build-audio.log 2>&1 || { tail -n 100 build-audio.log; exit 1; }
+          test -s arena.elf
+          cp arena.elf /tmp/ARENA_PS2_0.4.1_COM_SOM.ELF
+          file /tmp/ARENA_PS2_0.4.1_COM_SOM.ELF || true
+      - name: Compile PS2 ELF without audio as fallback
+        run: |
+          set -euo pipefail
+          cd "$SRC"
+          make clean all SOUND=0 > build-silent.log 2>&1 || { tail -n 100 build-silent.log; exit 1; }
+          test -s arena.elf
+          cp arena.elf /tmp/ARENA_PS2_0.4.1_SEM_SOM.ELF
+      - name: Package ELFs, patched source and build logs
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/arena041
+          cp /tmp/ARENA_PS2_0.4.1_COM_SOM.ELF /tmp/arena041/
+          cp /tmp/ARENA_PS2_0.4.1_SEM_SOM.ELF /tmp/arena041/
+          cp "$SRC/src/render.c" /tmp/arena041/render_graphics_041.c
+          cp "$SRC"/build-audio.log "$SRC"/build-silent.log /tmp/arena041/
+          cp /tmp/audio.before /tmp/arena041/audio_sources_sha256.txt
+          (cd /tmp && zip -qr ARENA_PS2_0.4.1_GRAPHICS_REBUILD.zip arena041)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARENA-PS2-0.4.1-GRAPHICS-REBUILD
+          path: /tmp/ARENA_PS2_0.4.1_GRAPHICS_REBUILD.zip
+          if-no-files-found: error
+          retention-days: 30
