@@ -17,7 +17,7 @@ Path("src/progress.c").write_text(r'''#include <string.h>
 #define PROFILE_MAGIC 0x41524E35u
 unsigned profile_checksum(const Profile*p){const unsigned*v=(const unsigned*)p;unsigned h=2166136261u,i;for(i=0;i<sizeof(Profile)/sizeof(unsigned)-1;i++){h^=v[i];h*=16777619u;}return h;}
 void profile_defaults(Profile*p){memset(p,0,sizeof(*p));p->magic=PROFILE_MAGIC;p->version=PROFILE_VERSION;p->coins=120;p->unlocked_chars=0x003FFFFFu;p->owned_items=1u;p->checksum=profile_checksum(p);}
-#ifdef __EE__
+#if defined(__EE__) || defined(_EE) || defined(__mips__)
 #include <fileXio_rpc.h>
 #include <fcntl.h>
 int profile_load(Profile*p){int fd,n;Profile t;fileXioInit();fd=fileXioOpen("mc0:/ARENA5.DAT",O_RDONLY,0);if(fd<0){profile_defaults(p);return 0;}n=fileXioRead(fd,&t,sizeof(t));fileXioClose(fd);if(n!=(int)sizeof(t)||t.magic!=PROFILE_MAGIC||t.version!=PROFILE_VERSION||t.checksum!=profile_checksum(&t)){profile_defaults(p);return 0;}*p=t;return 1;}
