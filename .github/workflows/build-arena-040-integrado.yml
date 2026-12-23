@@ -106,7 +106,7 @@ jobs:
             readelf -h /workspace/ARENA_PS2_0.4.0_INTEGRADO.ELF
             strings /workspace/ARENA_PS2_0.4.0_INTEGRADO.ELF > /tmp/arena40-strings.txt
             grep -q "rom0:LIBSD" /tmp/arena40-strings.txt
-            grep -q "0.3.6: INICIANDO AUDSRV" /tmp/arena40-strings.txt
+            grep -q "INICIANDO AUDIO 0.4.0" /tmp/arena40-strings.txt
             test -s /workspace/ARENA_PS2_0.4.0_INTEGRADO.ELF
           '
 
