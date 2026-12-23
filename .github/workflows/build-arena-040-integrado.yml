@@ -40,6 +40,7 @@ jobs:
           set -euxo pipefail
           ROOT=buildsrc/arena-ps2
           base64 -d scripts/add_arena_034_update.py.gz.b64 | gzip -dc > scripts/add_arena_034_update.py
+          sed -n '1,45p' scripts/add_arena_034_update.py
           python3 scripts/add_arena_033_expansion_040.py "$ROOT"
           python3 scripts/add_arena_034_update.py "$ROOT"
           python3 scripts/fix_audio_init_034.py "$ROOT"
