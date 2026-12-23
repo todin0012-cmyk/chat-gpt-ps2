@@ -12,3 +12,5 @@
 - Compilações planejadas: com som e sem som; fontes de áudio verificadas por SHA-256.
 
 Build automatizado registrado no Actions para gerar os dois ELFs.
+
+Correção do cadastro do personagem Bezerk aplicada antes da compilação.
