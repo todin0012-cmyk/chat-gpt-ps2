@@ -87,13 +87,21 @@ rep(p,'    if (p->weapon_active) {','    if (p->char_id!=20 && p->weapon_active)
 
 p=src/'render.c'
 rep(p,'    if (id < 0 || id >= NUM_CHARS) id = 0;','    if (id < 0 || id >= NUM_CHARS) id = 0;\n    if (id == 20) armed = 0;')
-rep(p,'    else { box(cx-9*s,y-4*s+bob,18*s,8*s,67,48,137); box(cx-f*11*s-2*s,y+1*s+bob,6*s,15*s,49,35,105); gfx_rect(cx+f*3*s,y+6*s+bob,5*s,3*s,184,145,255); }',
-'''    else if (id == 20) {
+rep(p,'''    } else {
+        box(cx-9*s,y-4*s+bob,18*s,8*s,67,48,137);
+        box(cx-f*11*s-2*s,y+1*s+bob,6*s,15*s,49,35,105);
+        gfx_rect(cx+f*3*s,y+6*s+bob,5*s,3*s,184,145,255);
+    }''',
+'''    } else if (id == 20) {
         box(cx-12*s,y-5*s+bob,24*s,10*s,65,35,30);
         box(cx-13*s,y-9*s+bob,7*s,9*s,155,65,35);
         box(cx+6*s,y-9*s+bob,7*s,9*s,155,65,35);
         gfx_rect(cx-5*s,y+7*s+bob,10*s,3*s,245,155,75);
-    } else { box(cx-10*s,y-4*s+bob,20*s,9*s,78,56,150); box(cx-f*11*s-2*s,y+2*s+bob,6*s,15*s,58,42,116); gfx_rect(cx+f*4*s-2*s,y+8*s+bob,4*s,2*s,190,150,255); }''')
+    } else {
+        box(cx-9*s,y-4*s+bob,18*s,8*s,67,48,137);
+        box(cx-f*11*s-2*s,y+1*s+bob,6*s,15*s,49,35,105);
+        gfx_rect(cx+f*3*s,y+6*s+bob,5*s,3*s,184,145,255);
+    }''')
 rep(p,'    if (!p->alive) return;','    if (!p->alive) return;')
 rep(p,'    /* aura de carga da explosao (L2) */\n    if (p->special == 2 && p->attack_timer > 16) sparks(cx, cy, 8+(p->attack_timer-16)*4.0f, 12, g->frame*0.2f, c);\n\n    draw_fighter(x, y, 1.0f, p->char_id, p->facing, p->palette,\n                 p->hitstun > 0 && (g->frame/2)%2, p->weapon_held, po);',
 '''    /* Aura crescente durante o despertar do Bezerk. */
