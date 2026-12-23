@@ -1,0 +1,1 @@
+Retry 0.4.0 content integration with renderer compatibility guard.
