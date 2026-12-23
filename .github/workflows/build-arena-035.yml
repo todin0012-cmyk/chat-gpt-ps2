@@ -1,0 +1,71 @@
+name: Build Arena PS2 0.3.5 Audio Init Fix
+on:
+  push:
+    branches:
+      - arena-0.3.5-audio-init-fix
+    paths:
+      - 'scripts/add_arena_034_update.py.gz.b64'
+      - 'scripts/add_arena_033_expansion.py'
+      - 'scripts/fix_audio_init_034.py'
+      - 'scripts/fix_audio_init_035.py'
+      - '.github/workflows/build-arena-035.yml'
+      - 'ARENA_PS2_0.3.1_CORRIGIDO.zip'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract corrected source
+        run: |
+          set -euxo pipefail
+          mkdir -p buildsrc
+          unzip -q ARENA_PS2_0.3.1_CORRIGIDO.zip -d buildsrc
+          test -f buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE/Makefile
+      - name: Apply updates and run host tests
+        run: |
+          set -euxo pipefail
+          base64 -d scripts/add_arena_034_update.py.gz.b64 | gzip -dc > scripts/add_arena_034_update.py
+          ROOT=buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE
+          python3 scripts/add_arena_033_expansion.py "$ROOT"
+          python3 scripts/add_arena_034_update.py "$ROOT"
+          python3 scripts/fix_audio_init_034.py "$ROOT"
+          python3 scripts/fix_audio_init_035.py "$ROOT"
+          cd "$ROOT"
+          sh scripts/test_host.sh
+          python3 - <<'PY'
+          from pathlib import Path
+          a=Path("src/audio_ps2.c").read_text()
+          m=Path("src/main.c").read_text()
+          assert "SifInitRpc(0);" not in a, "audio still reinitializes SIF RPC"
+          assert "audsrv_init()" in a, "audio service initialization was removed"
+          assert "SOUND" in m, "sound startup integration missing"
+          print("0.3.5 static audio startup checks: PASS")
+          PY
+      - name: Compile with PS2DEV and audio enabled
+        run: |
+          set -euxo pipefail
+          docker run --rm -v "$PWD:/workspace" -w /workspace/buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE ubuntu:24.04 bash -lc '
+            set -euxo pipefail
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl make file libmpc3
+            export PS2DEV=/opt/ps2dev PS2SDK=/opt/ps2dev/ps2sdk GSKIT=/opt/ps2dev/gsKit
+            mkdir -p "$PS2DEV"
+            curl -fL --retry 3 https://github.com/ps2dev/ps2dev/releases/download/v2.0.0/ps2dev-ubuntu-latest.tar.gz -o /tmp/ps2dev.tar.gz
+            tar -xzf /tmp/ps2dev.tar.gz --strip-components 1 -C "$PS2DEV"
+            export PATH="$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin:$PATH"
+            command -v mips64r5900el-ps2-elf-gcc
+            make clean || true
+            make V=1 SOUND=1
+            ELF="$(find . -type f -iname "*.elf" -print -quit)"
+            test -n "$ELF"
+            cp "$ELF" /workspace/ARENA_PS2_0.3.5_SOUND_GRAPHIC_FIX.ELF
+            file /workspace/ARENA_PS2_0.3.5_SOUND_GRAPHIC_FIX.ELF
+            test -s /workspace/ARENA_PS2_0.3.5_SOUND_GRAPHIC_FIX.ELF
+          '
+      - name: Upload ELF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arena-PS2-0.3.5-Sound-Graphic-Fix-ELF
+          path: ARENA_PS2_0.3.5_SOUND_GRAPHIC_FIX.ELF
+          if-no-files-found: error
