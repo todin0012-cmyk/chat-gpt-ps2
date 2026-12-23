@@ -1,0 +1,22 @@
+name: Package Arena source for 0.3.3
+on:
+  push:
+    paths:
+      - 'INSPECT_ARENA_033_TRIGGER.txt'
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Package source
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/arena
+          unzip -q ARENA_PS2_0.3.1_CORRIGIDO.zip -d /tmp/arena
+          cd /tmp/arena
+          zip -qr "$GITHUB_WORKSPACE/arena-source.zip" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Arena-source-0.3.1-for-0.3.3
+          path: arena-source.zip
+          retention-days: 2
