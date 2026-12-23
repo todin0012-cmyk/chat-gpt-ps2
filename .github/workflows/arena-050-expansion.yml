@@ -1,0 +1,86 @@
+name: Arena PS2 0.5.0 - 20 new maps and 15 new fighters
+on:
+  push:
+    branches: [arena-050-expansion]
+  workflow_dispatch:
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Expand source and apply upgraded fighter graphics
+        run: |
+          set -euo pipefail
+          mkdir work
+          unzip -q arena-ps2-0.4.0.zip -d work
+          SRC="$(find work -maxdepth 3 -name Makefile -print -quit | xargs -r dirname)"
+          test -n "$SRC"
+          python3 scripts/rebuild_graphics_041.py "$SRC/src/render.c"
+          python3 scripts/expand_arena_050.py "$SRC"
+          test "$(grep -c '"[A-Z]*"' "$SRC/src/game.c" | head -1)" -ge 20
+          grep -q '#define NUM_CHARS 20' "$SRC/src/game.h"
+          grep -q '#define NUM_MAPS 24' "$SRC/src/game.h"
+          cd "$SRC"
+          sh scripts/test_host.sh
+  ps2-build:
+    runs-on: ubuntu-latest
+    container: ps2dev/ps2dev:latest
+    steps:
+      - name: Install build tools
+        run: apk add --no-cache zip unzip coreutils python3 make
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Extract, preserve audio, and expand Arena 0.5.0
+        run: |
+          set -euo pipefail
+          mkdir work
+          unzip -q arena-ps2-0.4.0.zip -d work
+          SRC="$(find work -maxdepth 3 -name Makefile -print -quit | xargs -r dirname)"
+          test -n "$SRC"
+          echo "SRC=$SRC" >> "$GITHUB_ENV"
+          sha256sum "$SRC"/src/audio*.c > /tmp/audio.before
+          python3 scripts/rebuild_graphics_041.py "$SRC/src/render.c"
+          python3 scripts/expand_arena_050.py "$SRC"
+          sha256sum "$SRC"/src/audio*.c > /tmp/audio.after
+          diff -u /tmp/audio.before /tmp/audio.after
+          grep -q '#define NUM_CHARS 20' "$SRC/src/game.h"
+          grep -q '#define NUM_MAPS 24' "$SRC/src/game.h"
+      - name: Run host regression tests
+        run: |
+          set -euo pipefail
+          cd "$SRC"
+          sh scripts/test_host.sh > host-tests.log 2>&1 || { cat host-tests.log; exit 1; }
+          cp host-tests.log /tmp/host-tests.log
+      - name: Build ELF with sound
+        run: |
+          set -euo pipefail
+          cd "$SRC"
+          make clean all SOUND=1 > build-audio.log 2>&1 || { tail -n 120 build-audio.log; exit 1; }
+          test -s arena.elf
+          cp arena.elf /tmp/ARENA_PS2_0.5.0_COM_SOM.ELF
+      - name: Build ELF without sound
+        run: |
+          set -euo pipefail
+          cd "$SRC"
+          make clean all SOUND=0 > build-silent.log 2>&1 || { tail -n 120 build-silent.log; exit 1; }
+          test -s arena.elf
+          cp arena.elf /tmp/ARENA_PS2_0.5.0_SEM_SOM.ELF
+      - name: Package both ELFs, source summary and logs
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/arena050
+          cp /tmp/ARENA_PS2_0.5.0_COM_SOM.ELF /tmp/arena050/
+          cp /tmp/ARENA_PS2_0.5.0_SEM_SOM.ELF /tmp/arena050/
+          cp "$SRC/src/game.c" "$SRC/src/game.h" "$SRC/src/render.c" "$SRC/src/ui.c" /tmp/arena050/
+          cp /tmp/audio.before /tmp/arena050/audio_sources_sha256.txt
+          cp /tmp/host-tests.log "$SRC"/build-audio.log "$SRC"/build-silent.log /tmp/arena050/
+          (cd /tmp && zip -qr ARENA_PS2_0.5.0_EXPANSION.zip arena050)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARENA-PS2-0.5.0-EXPANSION
+          path: /tmp/ARENA_PS2_0.5.0_EXPANSION.zip
+          if-no-files-found: error
+          retention-days: 30
