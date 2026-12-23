@@ -14,8 +14,8 @@ replacement = r'''static void draw_fighter(float x, float y, float s, int id, in
 {
     const CharDef *c;
     int r,g,b,k;
-    float f = facing, cx, bob, phase, hx, hy, ang, sc;
-    float legSwing[2], kneeX[2], kneeY, footX[2], footY[2];
+    float f = facing, cx, bob, phase, hx, hy, ang;
+    float kneeX[2], kneeY, footX[2], footY[2];
     if (id < 0 || id >= NUM_CHARS) id = 0;
     c = &g_chars[id]; r = c->r; g = c->g; b = c->b;
     if (pal) { int t = r; r = g; g = b; b = t; }
@@ -42,17 +42,16 @@ replacement = r'''static void draw_fighter(float x, float y, float s, int id, in
     for (k = 0; k < 2; k++) {
         float side = k ? 4.5f : -4.5f;
         float sw = sinf(phase+k*3.14159f)*po.run;
-        legSwing[k] = sw;
         kneeX[k] = cx + (side*0.82f+sw*4.2f+f*po.air*3.0f)*s;
         kneeY = y+(36-po.air*3.0f)*s+bob;
         footX[k] = cx+(side+sw*8.0f+f*po.air*5.0f)*s;
         footY[k] = y+(43-(sw>0?sw*4.0f:0)-po.air*(k?8.0f:5.0f))*s;
         limb(cx+side*0.55f*s,y+28*s+bob,kneeX[k],kneeY,6*s,42,43,67);
-        limb(kneeX[k],kneeY,footX[k],footY,4.5f*s,55,57,82);
+        limb(kneeX[k],kneeY,footX[k],footY[k],4.5f*s,55,57,82);
         box(kneeX[k]-2.5f*s,kneeY-2*s,5*s,4*s,
             clampi(r/2+35),clampi(g/2+30),clampi(b/2+35));
-        box(footX[k]-4*s+f*s,footY-2*s,9*s,5*s,65,43,38);
-        gfx_rect(footX[k]-3*s+f*s,footY-2*s,6*s,1.5f*s,150,112,78);
+        box(footX[k]-4*s+f*s,footY[k]-2*s,9*s,5*s,65,43,38);
+        gfx_rect(footX[k]-3*s+f*s,footY[k]-2*s,6*s,1.5f*s,150,112,78);
     }
 
     /* Braco traseiro, ombro e cotovelo visiveis atras do tronco. */
