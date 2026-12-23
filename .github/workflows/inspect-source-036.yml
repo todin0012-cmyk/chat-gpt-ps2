@@ -1,0 +1,32 @@
+name: Inspect Arena PS2 0.3.6 source
+on:
+  push:
+    branches:
+      - arena-0.3.6-audio-diagnostics
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and apply current game updates
+        run: |
+          set -euxo pipefail
+          mkdir -p buildsrc
+          unzip -q ARENA_PS2_0.3.1_CORRIGIDO.zip -d buildsrc
+          ROOT=buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE
+          base64 -d scripts/add_arena_034_update.py.gz.b64 | gzip -dc > scripts/add_arena_034_update.py
+          python3 scripts/add_arena_033_expansion.py "$ROOT"
+          python3 scripts/add_arena_034_update.py "$ROOT"
+          python3 scripts/fix_audio_init_034.py "$ROOT"
+          python3 scripts/fix_audio_init_035.py "$ROOT"
+          mkdir -p source-inspection
+          cp -R "$ROOT/src" source-inspection/
+          cp "$ROOT/Makefile" source-inspection/
+          cp -R "$ROOT/scripts" source-inspection/
+      - name: Upload exact expanded source for diagnosis
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arena-PS2-0.3.6-source-inspection
+          path: source-inspection/
+          if-no-files-found: error
