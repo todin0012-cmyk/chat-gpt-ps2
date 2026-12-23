@@ -10,3 +10,5 @@
   - L2: impacto de área no chão.
 - O estado de transformação reinicia ao renascer.
 - Compilações planejadas: com som e sem som; fontes de áudio verificadas por SHA-256.
+
+Build automatizado registrado no Actions para gerar os dois ELFs.
