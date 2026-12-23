@@ -1,5 +1,8 @@
 name: Inspect Arena source for 0.3.3
 on:
+  push:
+    paths:
+      - '.github/workflows/inspect-arena-033.yml'
   workflow_dispatch:
 jobs:
   inspect:
