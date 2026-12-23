@@ -1,0 +1,26 @@
+name: Inspect Arena 0.3.4 source
+on:
+  push:
+    paths:
+      - '.github/workflows/inspect-arena-034.yml'
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract and apply 0.3.3
+        run: |
+          set -euxo pipefail
+          mkdir -p buildsrc
+          unzip -q ARENA_PS2_0.3.1_CORRIGIDO.zip -d buildsrc
+          python3 scripts/add_arena_033_expansion.py buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE
+      - name: Package source for inspection
+        run: |
+          cd buildsrc/ARENA_PS2_0.3.1_CORRIGIDO
+          zip -qr "$GITHUB_WORKSPACE/arena-source-033.zip" CODIGO_FONTE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arena-source-033-inspection
+          path: arena-source-033.zip
+          if-no-files-found: error
