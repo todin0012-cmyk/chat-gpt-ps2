@@ -253,7 +253,7 @@ edit('tests/test_v025.c',[
         in[0]=0; for(j=0;j<5;j++) game_update(&g,in); C(game_hitbox(&g,0,&hb),"especial L1 gera hitbox ativa");
         in[0]=IN_L2; { float x=g.p[0].x; game_update(&g,in); C(g.p[0].special2_cooldown>0 && (g.p[0].invuln>0 || g.p[0].x!=x || g.p[0].vy<0),"L2 ativa defesa ou mobilidade"); }
     }
-    printf("%d verificacoes, %d falhas\n",checks,fails); return fails?1:0;""")
+    printf("%d verificacoes, %d falhas\\n",checks,fails); return fails?1:0;""")
 ])
 
 # Existing tests fuzz input list includes L1 but add L2 in array and length
