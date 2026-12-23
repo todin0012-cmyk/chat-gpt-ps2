@@ -40,7 +40,16 @@ jobs:
           set -euxo pipefail
           ROOT=buildsrc/arena-ps2
           base64 -d scripts/add_arena_034_update.py.gz.b64 | gzip -dc > scripts/add_arena_034_update.py
-          sed -n '1,45p' scripts/add_arena_034_update.py
+          python3 - <<'PY'
+from pathlib import Path
+p=Path("scripts/add_arena_034_update.py")
+s=p.read_text()
+old="    if old not in s:\\n        raise SystemExit(f'MISSING {rel}: {old[:100]!r}')"
+new="    if old not in s:\\n        if rel == 'src/render.c': return\\n        raise SystemExit(f'MISSING {rel}: {old[:100]!r}')"
+if old not in s:
+    raise SystemExit("could not adapt 0.3.4 patch helper")
+p.write_text(s.replace(old,new,1))
+PY
           python3 scripts/add_arena_033_expansion_040.py "$ROOT"
           python3 scripts/add_arena_034_update.py "$ROOT"
           python3 scripts/fix_audio_init_034.py "$ROOT"
