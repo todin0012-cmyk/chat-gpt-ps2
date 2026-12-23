@@ -107,4 +107,47 @@ patch(root/'tests/test_v025.c','C(NUM_CHARS==5,"cinco personagens registrados");
 patch(root/'tests/test_v025.c','for(i=2;i<5;i++)','for(i=2;i<NUM_CHARS;i++)')
 patch(root/'tests/test_v025.c','    for(i=0;i<NUM_CHARS;i++) { game_set_char(&g,0,i); C(g.p[0].char_id==i && g_chars[i].name[0]!=0,"personagem selecionavel"); }','''    for(i=0;i<NUM_CHARS;i++) { game_set_char(&g,0,i); C(g.p[0].char_id==i && g_chars[i].name[0]!=0,"personagem selecionavel"); }
     for(i=4;i<NUM_MAPS;i++){game_set_map(&g,i);C(g.map_id==i && g.num_plat>=4 && g.num_plat<=MAX_PLATFORMS,"mapa novo selecionavel");}''')
+
+patch(s/'game.c','''    if (p->special == 2) {   /* explosao: area em volta do lutador */
+        out->w = 130.0f; out->h = 96.0f;
+        out->x = p->x + PLAYER_W/2 - 65.0f; out->y = p->y + PLAYER_H/2 - 48.0f;
+        return 1;
+    }''','''    if (p->special == 2) {
+        static const float sw[NUM_CHARS]={130,145,118,125,138,132,158,112,126,142,120,134,116,150,128,136,122,148,140,124};
+        static const float sh[NUM_CHARS]={96,105,112,92,102,118,104,126,96,108,100,116,122,110,98,106,114,104,120,128};
+        out->w=sw[p->char_id]; out->h=sh[p->char_id];
+        out->x=p->x+PLAYER_W*.5f-out->w*.5f; out->y=p->y+PLAYER_H*.5f-out->h*.5f;
+        return 1;
+    }''')
+patch(s/'game.c','q->damage += c->attack_damage * (p->attack_kind == 2 ? 1.75f : 1.0f);','''{
+            static const float skill_power[NUM_CHARS]={1.05f,1.18f,1.00f,1.12f,1.08f,1.15f,1.22f,0.96f,1.10f,1.16f,1.02f,1.14f,1.08f,1.20f,1.12f,1.09f,1.18f,1.05f,1.16f,1.13f};
+            float mult=p->special?skill_power[p->char_id]:(p->attack_kind==2?1.75f:1.0f);
+            q->damage += c->attack_damage*mult;
+        }''')
+patch(s/'game.c','''        p->attack_timer=30; p->hit_mask=0; p->special_cd=p->special==1?150:240;
+        if (p->special==1) p->vx=(float)p->facing*9.0f; else p->vx*=.3f;''','''        {
+            static const float dash[NUM_CHARS]={9.0f,8.2f,10.2f,9.4f,11.0f,10.5f,7.2f,12.0f,8.0f,10.8f,8.5f,11.5f,9.6f,7.4f,9.8f,10.2f,11.2f,8.3f,9.3f,10.7f};
+            p->attack_timer=30; p->hit_mask=0;
+            p->special_cd=p->special==1?150+(p->char_id%4)*8:220+(p->char_id%5)*12;
+            if(p->special==1){
+                p->vx=(float)p->facing*dash[p->char_id];
+                if(p->char_id==7||p->char_id==12||p->char_id==19) p->vy=-3.2f;
+            } else {
+                p->vx*=.3f;
+                if(p->char_id==6||p->char_id==13||p->char_id==17) p->vy=-2.0f;
+            }
+        }''')
+patch(s/'render.c','''            gfx_rect(tipx-3*s,tipy-3*s,6*s,2*s,255,220,140);
+        }''','''            gfx_rect(tipx-3*s,tipy-3*s,6*s,2*s,255,220,140);
+            if(id>=5){
+                int kind=(id-5)%5;
+                gfx_rect(tipx-2*s,tipy-2*s,4*s,4*s,clampi(r+35),clampi(g+35),clampi(b+35));
+                if(kind==0) gfx_rect(hx-5*s,hy-5*s,10*s,3*s,clampi(r+40),clampi(g+40),clampi(b+40));
+                else if(kind==1) gfx_rect(tipx-4*s,tipy-4*s,8*s,3*s,clampi(r+45),clampi(g+45),clampi(b+45));
+                else if(kind==2) gfx_rect(hx-2*s,hy-7*s,4*s,14*s,clampi(r+35),clampi(g+35),clampi(b+35));
+                else if(kind==3) gfx_rect(tipx-5*s,tipy-2*s,10*s,4*s,clampi(r+45),clampi(g+45),clampi(b+45));
+                else gfx_rect(hx-6*s,hy-3*s,12*s,6*s,clampi(r+35),clampi(g+35),clampi(b+35));
+            }
+        }''')
+patch(s/'ui.c','"PS2 FIGHTERS"','"LEGENDS OF THE ARENA"')
 print("Arena 0.5.0 expanded: 20 characters, 24 maps (4 originais + 20 novos)")
