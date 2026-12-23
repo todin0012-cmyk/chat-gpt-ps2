@@ -1,0 +1,41 @@
+name: Arena PS2 - Extract and inspect source
+on:
+  push:
+    branches:
+      - arena-graphics-rebuild
+  workflow_dispatch:
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source archive from repository
+        run: |
+          set -euxo pipefail
+          test -s arena-ps2-0.4.0.zip
+          mkdir -p extracted
+          unzip -q arena-ps2-0.4.0.zip -d extracted
+          echo "=== ARCHIVE CONTENTS ==="
+          find extracted -maxdepth 4 -type f -printf '%p (%s bytes)\n' | sort
+          ROOT="$(find extracted -name Makefile -type f -print -quit | xargs -r dirname)"
+          test -n "$ROOT"
+          echo "$ROOT" > extracted/SOURCE_ROOT.txt
+          echo "=== SOURCE ROOT: $ROOT ==="
+          find "$ROOT" -maxdepth 3 -type f | sort > extracted/SOURCE_MANIFEST.txt
+          test -f "$ROOT/src/game.c"
+          test -f "$ROOT/src/audio_ps2.c"
+          test -f "$ROOT/src/audio_core.c"
+          test -f "$ROOT/Makefile"
+          echo "=== MAKEFILE ==="
+          sed -n '1,240p' "$ROOT/Makefile"
+          echo "=== GAME SOURCE STRUCTURE ==="
+          grep -RInE 'sprite|texture|model|anim|draw|render|player|fighter|attack' "$ROOT/src" | head -n 500 > extracted/GRAPHICS_AUDIO_INDEX.txt || true
+          echo "=== AUDIO SOURCE CHECKSUMS ==="
+          sha256sum "$ROOT"/src/*audio* > extracted/AUDIO_SHA256.txt
+          (cd extracted && zip -qr ../Arena-PS2-0.4.0-Source-Inspection.zip .)
+      - name: Upload extracted source and inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arena-PS2-0.4.0-Source-Inspection
+          path: Arena-PS2-0.4.0-Source-Inspection.zip
+          if-no-files-found: error
