@@ -37,7 +37,7 @@ rep(p,'            if (p->char_id == 20) mult *= p->bezerk_form ? 3.8f : 0.58f;\
                 if(p->weapon_type==WEAPON_HAMMER || p->weapon_type==WEAPON_AXE) mult*=1.28f;
                 else if(p->weapon_type==WEAPON_SPEAR || p->weapon_type==WEAPON_SCYTHE) mult*=1.12f;
                 else if(p->weapon_type==WEAPON_GAUNTLET || p->weapon_type==WEAPON_DUAL) mult*=.92f;
-            } else mult*=.72f;
+            }
             if (p->char_id == 20) mult *= p->bezerk_form ? 3.8f : 0.58f;
             if (p->char_id == 21 && p->lycan_form) mult *= 1.75f;
             q->damage += c->attack_damage*mult;''')
