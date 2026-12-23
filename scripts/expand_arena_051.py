@@ -122,4 +122,5 @@ rep(p,'    if (p->special == 2 && p->attack_timer <= 16) {        /* onda de cho
 p=src/'ui.c'
 rep(p,'"V0.5.0"','"V0.5.1"')
 rep(p,'font_text_center(CX, 110, 3, "ARENA PS2 - VERSAO 0.4.0", 255, 220, 80);','font_text_center(CX, 110, 3, "ARENA PS2 - VERSAO 0.5.1", 255, 220, 80);')
+rep(root/'tests/test_v025.c','C(NUM_CHARS==20,"vinte personagens registrados");','C(NUM_CHARS==21,"vinte e um personagens registrados");')
 print("Arena 0.5.1: Bezerk adicionado; transformação aos 50% de dano.")
