@@ -130,7 +130,6 @@ edit('src/game.c',[
 ('    if (!p->alive || f < ATTACK_STARTUP || f >= ATTACK_STARTUP + ATTACK_ACTIVE)\n        return 0;', '    if (!p->alive || f < (p->attack_kind == 3 ? 6 : ATTACK_STARTUP) || f >= (p->attack_kind == 3 ? 15 : ATTACK_STARTUP + ATTACK_ACTIVE))\n        return 0;')
 ])
 
-edit('src/game.c',[('        if (p->x < 0) p->x = 0; if (p->x > WORLD_W-PLAYER_W) p->x = WORLD_W-PLAYER_W;', '        if (p->x < 0) p->x = 0;\n        if (p->x > WORLD_W-PLAYER_W) p->x = WORLD_W-PLAYER_W;')])
 
 # input L2
 edit('src/pad_ps2.c', [('    if (btn & PAD_L1)       out |= IN_L1;','    if (btn & PAD_L1)       out |= IN_L1;\n    if (btn & PAD_L2)       out |= IN_L2;')])
