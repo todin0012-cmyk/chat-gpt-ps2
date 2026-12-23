@@ -1,0 +1,86 @@
+name: Build Arena PS2 0.3.6 Audio Recovery
+on:
+  push:
+    branches:
+      - arena-0.3.6-audio-diagnostics
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract corrected source
+        run: |
+          set -euxo pipefail
+          mkdir -p buildsrc
+          unzip -q ARENA_PS2_0.3.1_CORRIGIDO.zip -d buildsrc
+          test -f buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE/Makefile
+      - name: Apply updates and run host tests
+        run: |
+          set -euxo pipefail
+          base64 -d scripts/add_arena_034_update.py.gz.b64 | gzip -dc > scripts/add_arena_034_update.py
+          ROOT=buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE
+          python3 scripts/add_arena_033_expansion.py "$ROOT"
+          python3 scripts/add_arena_034_update.py "$ROOT"
+          python3 scripts/fix_audio_init_034.py "$ROOT"
+          python3 scripts/fix_audio_init_036.py "$ROOT"
+          cd "$ROOT"
+          sh scripts/test_host.sh
+          sh scripts/test_host.sh
+          python3 - <<'PY'
+          from pathlib import Path
+          a=Path("src/audio_ps2.c").read_text()
+          m=Path("src/main.c").read_text()
+          mk=Path("Makefile").read_text()
+          g=Path("src/game.h").read_text()
+          assert "SifInitRpc(0);" in a, "SIF RPC initialization missing"
+          assert 'SifLoadModule("rom0:LIBSD", 0, NULL)' in a, "BIOS LIBSD path missing"
+          assert "HAVE_FREESD" not in a and "HAVE_FREESD" not in mk, "FREESD must be disabled in 0.3.6"
+          assert "audsrv_init()" in a, "audsrv initialization missing"
+          assert "audsrv_queued()" in a, "queue-depth API not used"
+          assert "ring_total" not in a, "invalid buffer-capacity calculation remains"
+          assert "INICIANDO AUDIO 0.3.6" in m, "version marker missing"
+          assert "NUM_CHARS 11" in g and "NUM_MAPS 10" in g, "0.3.3 content regression"
+          print("0.3.6 static audio/content checks: PASS")
+          PY
+      - name: Upload expanded source snapshot for diagnosis
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arena-PS2-0.3.6-source-inspection
+          path: |
+            buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE/src/
+            buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE/Makefile
+          if-no-files-found: error
+      - name: Compile with PS2DEV and audio enabled
+        run: |
+          set -euxo pipefail
+          docker run --rm -v "$PWD:/workspace" -w /workspace/buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE ubuntu:24.04 bash -lc '
+            set -euxo pipefail
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl make file libmpc3
+            export PS2DEV=/opt/ps2dev PS2SDK=/opt/ps2dev/ps2sdk GSKIT=/opt/ps2dev/gsKit
+            mkdir -p "$PS2DEV"
+            curl -fL --retry 3 https://github.com/ps2dev/ps2dev/releases/download/v2.0.0/ps2dev-ubuntu-latest.tar.gz -o /tmp/ps2dev.tar.gz
+            tar -xzf /tmp/ps2dev.tar.gz --strip-components 1 -C "$PS2DEV"
+            export PATH="$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin:$PATH"
+            command -v mips64r5900el-ps2-elf-gcc
+            make clean || true
+            make V=1 SOUND=0
+            test -s arena.elf
+            make clean
+            make V=1 SOUND=1
+            ELF="$(find . -type f -iname "*.elf" -print -quit)"
+            test -n "$ELF"
+            cp "$ELF" /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF
+            file /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF
+            readelf -h /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF
+            strings /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF | grep -q "rom0:LIBSD"
+            strings /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF | grep -q "0.3.6: INICIANDO AUDSRV"
+            test -s /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF
+          '
+      - name: Upload ELF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arena-PS2-0.3.6-Audio-Diagnostics-ELF
+          path: ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF
+          if-no-files-found: error
