@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/inspect-arena-033.yml'
+      - 'INSPECT_ARENA_033_TRIGGER.txt'
   workflow_dispatch:
 jobs:
   inspect:
