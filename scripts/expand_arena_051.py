@@ -64,12 +64,24 @@ rep(p,'    if (p->special_cd>0) p->special_cd--;\n    if (p->attack_timer==0) p-
     }
     if (can_act && p->attack_timer==0 && p->special_cd==0 && (pressed&(IN_L1|IN_L2)) &&
         !(p->char_id==20 && !p->bezerk_form)) {''')
-rep(p,'        if (p->special==1) p->vx=(float)p->facing*dash[p->char_id];',
-'''        if (p->char_id==20 && p->bezerk_form) {
-            p->attack_timer=36; p->hit_mask=0; p->special_cd=p->special==1?115:190;
-            if (p->special==1) { p->vx=(float)p->facing*14.0f; p->vy=-1.5f; }
-            else { p->vx*=.12f; p->vy=p->on_ground?-5.5f:-2.0f; }
-        } else if (p->special==1) p->vx=(float)p->facing*dash[p->char_id];''')
+rep(p,'''            if(p->special==1){
+                p->vx=(float)p->facing*dash[p->char_id];
+                if(p->char_id==7||p->char_id==12||p->char_id==19) p->vy=-3.2f;
+            } else {
+                p->vx*=.3f;
+                if(p->char_id==6||p->char_id==13||p->char_id==17) p->vy=-2.0f;
+            }''',
+'''            if(p->char_id==20 && p->bezerk_form) {
+                p->attack_timer=36; p->hit_mask=0; p->special_cd=p->special==1?115:190;
+                if(p->special==1) { p->vx=(float)p->facing*14.0f; p->vy=-1.5f; }
+                else { p->vx*=.12f; p->vy=p->on_ground?-5.5f:-2.0f; }
+            } else if(p->special==1) {
+                p->vx=(float)p->facing*dash[p->char_id];
+                if(p->char_id==7||p->char_id==12||p->char_id==19) p->vy=-3.2f;
+            } else {
+                p->vx*=.3f;
+                if(p->char_id==6||p->char_id==13||p->char_id==17) p->vy=-2.0f;
+            }''')
 rep(p,'    if (can_act && (pressed&IN_R1) && p->weapon_held) {','    if (p->char_id!=20 && can_act && (pressed&IN_R1) && p->weapon_held) {')
 rep(p,'    if (p->weapon_active) {','    if (p->char_id!=20 && p->weapon_active) {')
 
