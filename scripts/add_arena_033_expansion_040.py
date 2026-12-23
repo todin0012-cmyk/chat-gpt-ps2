@@ -242,7 +242,7 @@ edit('src/render.c', [('        font_text(70, 112, 2, "CIRCLE DODGE  R1 THROW  S
 edit('src/ui.c',[('#include <string.h>','#include <string.h>\n#include <stdio.h>')])
 
 # Version labels and README docs
-edit('src/ui.c',[( '"V0.3.1 BUGFIX + SOM"','"V0.3.3 EXPANSAO"'),('"ARENA PS2 - VERSAO 0.3.1"','"ARENA PS2 - VERSAO 0.3.3"')])
+# 0.4.0 already has its own version labels; preserve them.
 edit('tests/test_v025.c',[( 'C(NUM_CHARS==5,"cinco personagens registrados");','C(NUM_CHARS==11,"onze personagens registrados");'),('for(i=2;i<5;i++) {','for(i=2;i<NUM_CHARS;i++) {')])
 
 edit('tests/test_v025.c',[
