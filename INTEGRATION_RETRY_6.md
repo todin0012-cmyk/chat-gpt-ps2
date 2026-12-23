@@ -1,0 +1,1 @@
+Start integration pipeline after compatibility marker patch.
