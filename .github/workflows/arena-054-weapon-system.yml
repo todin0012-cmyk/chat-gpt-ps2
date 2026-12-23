@@ -1,0 +1,99 @@
+name: Arena PS2 0.5.4 - Weapon classes and transformations
+on:
+  push:
+    branches: [arena-054-weapon-system-transformations]
+  workflow_dispatch:
+jobs:
+  host-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Extract and apply Arena updates
+        run: |
+          set -euo pipefail
+          mkdir work
+          unzip -q arena-ps2-0.4.0.zip -d work
+          SRC="$(find work -maxdepth 3 -name Makefile -print -quit | xargs -r dirname)"
+          test -n "$SRC"
+          python3 scripts/rebuild_graphics_041.py "$SRC/src/render.c"
+          python3 scripts/expand_arena_050.py "$SRC"
+          python3 scripts/expand_arena_051.py "$SRC"
+          python3 scripts/expand_arena_053.py "$SRC"
+          python3 scripts/expand_arena_052.py "$SRC"
+          python3 scripts/expand_arena_054.py "$SRC"
+          cd "$SRC"
+          sh scripts/test_host.sh
+          gcc -std=gnu99 -Wall -Wextra -O1 -Isrc -o build/test_v053 "$GITHUB_WORKSPACE/tests/test_v053.c" src/game.c -lm
+          ./build/test_v053
+          gcc -std=gnu99 -Wall -Wextra -O1 -Isrc -o build/test_v054 "$GITHUB_WORKSPACE/tests/test_v054.c" src/game.c -lm
+          ./build/test_v054
+  ps2-build:
+    runs-on: ubuntu-latest
+    container: ps2dev/ps2dev:latest
+    steps:
+      - name: Install build tools
+        run: apk add --no-cache zip unzip coreutils python3 make build-base
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Extract, patch and preserve audio
+        run: |
+          set -euo pipefail
+          mkdir work
+          unzip -q arena-ps2-0.4.0.zip -d work
+          SRC="$(find work -maxdepth 3 -name Makefile -print -quit | xargs -r dirname)"
+          test -n "$SRC"
+          echo "SRC=$SRC" >> "$GITHUB_ENV"
+          sha256sum "$SRC"/src/audio*.c > /tmp/audio.before
+          python3 scripts/rebuild_graphics_041.py "$SRC/src/render.c"
+          python3 scripts/expand_arena_050.py "$SRC"
+          python3 scripts/expand_arena_051.py "$SRC"
+          python3 scripts/expand_arena_053.py "$SRC"
+          python3 scripts/expand_arena_052.py "$SRC"
+          python3 scripts/expand_arena_054.py "$SRC"
+          sha256sum "$SRC"/src/audio*.c > /tmp/audio.after
+          diff -u /tmp/audio.before /tmp/audio.after
+          grep -q '#define NUM_CHARS 22' "$SRC/src/game.h"
+          grep -q '#define NUM_MAPS 24' "$SRC/src/game.h"
+      - name: Run regression tests
+        run: |
+          set -euo pipefail
+          cd "$SRC"
+          sh scripts/test_host.sh > host-tests.log 2>&1 || { cat host-tests.log; exit 1; }
+          gcc -std=gnu99 -Wall -Wextra -O1 -Isrc -o build/test_v053 "$GITHUB_WORKSPACE/tests/test_v053.c" src/game.c -lm
+          ./build/test_v053 >> host-tests.log 2>&1
+          gcc -std=gnu99 -Wall -Wextra -O1 -Isrc -o build/test_v054 "$GITHUB_WORKSPACE/tests/test_v054.c" src/game.c -lm
+          ./build/test_v054 >> host-tests.log 2>&1
+          cp host-tests.log /tmp/host-tests.log
+      - name: Build ELF with sound
+        run: |
+          set -euo pipefail
+          cd "$SRC"
+          make clean all SOUND=1 > build-audio.log 2>&1 || { tail -n 120 build-audio.log; exit 1; }
+          test -s arena.elf
+          cp arena.elf /tmp/ARENA_PS2_0.5.4_COM_SOM.ELF
+      - name: Build ELF without sound
+        run: |
+          set -euo pipefail
+          cd "$SRC"
+          make clean all SOUND=0 > build-silent.log 2>&1 || { tail -n 120 build-silent.log; exit 1; }
+          test -s arena.elf
+          cp arena.elf /tmp/ARENA_PS2_0.5.4_SEM_SOM.ELF
+      - name: Package both ELFs, sources and logs
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/arena054
+          cp /tmp/ARENA_PS2_0.5.4_COM_SOM.ELF /tmp/arena054/
+          cp /tmp/ARENA_PS2_0.5.4_SEM_SOM.ELF /tmp/arena054/
+          cp "$SRC/src/game.c" "$SRC/src/game.h" "$SRC/src/render.c" "$SRC/src/ui.c" /tmp/arena054/
+          cp /tmp/audio.before /tmp/arena054/audio_sources_sha256.txt
+          cp /tmp/host-tests.log "$SRC"/build-audio.log "$SRC"/build-silent.log /tmp/arena054/
+          (cd /tmp && zip -qr ARENA_PS2_0.5.4_WEAPON_SYSTEM.zip arena054)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARENA-PS2-0.5.4-WEAPON-SYSTEM
+          path: /tmp/ARENA_PS2_0.5.4_WEAPON_SYSTEM.zip
+          if-no-files-found: error
+          retention-days: 30
