@@ -12,7 +12,7 @@ rep(p,'#define NUM_CHARS 20','#define NUM_CHARS 21')
 rep(p,'    int   special_cd;','    int   special_cd;\n    int   bezerk_form;       /* 0 humano fraco; 1 forma titã desbloqueada aos 50% */\n    int   bezerk_flash;      /* frames de aura da transformação */')
 
 p=src/'game.c'
-rep(p,'    { "ECLIPSE",4.6f, -11.5f, -10.6f, 0.96f,6.7f,6.8f,41,30,110,105,155,"CORTE DO ECLIPSE" },\n};',
+rep(p,'    { "ECLIPSE",4.6f,-11.5f,-10.6f,0.96f,6.7f,6.8f,41,30,110,105,155,"CORTE DO ECLIPSE" },\n};',
 '''    { "ECLIPSE",4.6f, -11.5f, -10.6f, 0.96f,6.7f,6.8f,41,30,110,105,155,"CORTE DO ECLIPSE" },
     { "BEZERK", 3.0f, -9.0f, -8.0f, 0.72f, 2.8f, 3.0f, 22.0f, 18.0f, 105, 55, 45, "TITÃ ADORMECIDO - 50% PARA DESPERTAR" },
 };''')
