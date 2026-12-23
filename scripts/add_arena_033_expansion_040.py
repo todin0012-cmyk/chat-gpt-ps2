@@ -265,14 +265,17 @@ edit('tests/test_app.c',[( 'a.sel[0] == 1 && a.sel[1] == 0','a.sel[0] == 1 && a.
 edit('README.md',[('# ARENA PS2 — v0.3.1 (correção de bugs + som)','# ARENA PS2 — v0.3.3 (Expansao dos Reinos)')])
 
 # create expansion documentation
-(r/'docs/CHANGELOG.md').write_text('''## v0.3.3 — Expansao dos Reinos
+(r/'docs').mkdir(parents=True, exist_ok=True)
+changelog = r/'docs/CHANGELOG.md'
+previous = changelog.read_text() if changelog.exists() else ''
+changelog.write_text('''## v0.3.3 — Expansao dos Reinos
 - Cinco novos lutadores: Vulkan, Raio, Fantasma, Fera e Oraculo (alem de Gelo).
 - Seis novas arenas com layouts proprios; dez mapas no total.
 - L1 ativa o especial ofensivo; L2 ativa mobilidade/defesa individual.
 - Selecao de personagens e mapas paginada para caber na tela.
 - Capacidade de plataformas ampliada para 12 por arena.
 
-'''+(r/'docs/CHANGELOG.md').read_text())
+'''+previous)
 print('0.3.3 patch applied')
 # build-trigger: 0.3.3-expansion
 
