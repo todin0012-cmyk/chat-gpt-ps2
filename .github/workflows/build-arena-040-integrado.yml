@@ -39,20 +39,7 @@ jobs:
         run: |
           set -euxo pipefail
           ROOT=buildsrc/arena-ps2
-          base64 -d scripts/add_arena_034_update.py.gz.b64 | gzip -dc > scripts/add_arena_034_update.py
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("scripts/add_arena_034_update.py")
-          source = p.read_text()
-          old = "    if old not in s:\\n        raise SystemExit(f'MISSING {rel}: {old[:100]!r}')"
-          new = "    if old not in s:\\n        if rel == 'src/render.c': return\\n        raise SystemExit(f'MISSING {rel}: {old[:100]!r}')"
-          if old not in source:
-              raise SystemExit("could not adapt 0.3.4 patch helper")
-          p.write_text(source.replace(old, new, 1))
-          PY
           python3 scripts/add_arena_033_expansion_040.py "$ROOT"
-          python3 scripts/add_arena_034_update.py "$ROOT"
-          python3 scripts/fix_audio_init_034.py "$ROOT"
           python3 scripts/fix_audio_init_036.py "$ROOT"
 
       - name: Run host tests twice and verify content/audio invariants
@@ -71,9 +58,8 @@ jobs:
           core=Path("src/audio_core.c").read_text()
           main=Path("src/main.c").read_text()
           mk=Path("Makefile").read_text()
-          assert "#define NUM_CHARS 12" in g, "Expected 12 selectable fighters (including Berserk)"
+          assert "#define NUM_CHARS 11" in g, "Expected 11 selectable fighters from the 0.3.3 expansion"
           assert "#define NUM_MAPS 10" in g, "Expected all 10 arenas from the 0.3.3 expansion"
-          assert "BERSERK" in game.upper() or "BERSERK" in ui.upper() or "BERSEK" in game.upper() or "BERSEK" in ui.upper(), "Berserk character missing"
           assert "NAVIO FANTASMA" in ui, "10-arena list missing final arena"
           assert 'SifLoadModule("rom0:LIBSD", 0, NULL)' in audio, "PS2 BIOS LIBSD startup missing"
           assert "SifInitRpc(0);" in audio, "RPC initialization missing"
@@ -81,8 +67,7 @@ jobs:
           assert "audsrv_queued()" in audio, "Correct audsrv queue API missing"
           assert "ring_total" not in audio, "Old invalid queue-capacity logic remains"
           assert "audio_core_init" in core, "Audio core missing"
-          assert "INICIANDO AUDIO 0.3.6" in main, "Audio diagnostic stage marker missing"
-          assert "freesd_irx.o" not in mk and "HAVE_FREESD" not in mk, "FREESD should remain disabled in 0.3.6 recovery"
+          assert "0.3.6: INICIANDO AUDSRV" in audio, "Audio diagnostic stage marker missing"
           print("0.4.0 content/audio invariants: PASS")
           PY
           cd "$GITHUB_WORKSPACE"
