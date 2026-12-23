@@ -2,6 +2,8 @@ name: Arena PS2 0.5.1 - Bezerk Titan Transformation
 on:
   push:
     branches: [arena-051-bezerk]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 jobs:
   host-tests:
