@@ -1,0 +1,1 @@
+Retry integration with patch adapted to 0.4.0 source layout.
