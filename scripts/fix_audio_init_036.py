@@ -23,7 +23,7 @@ if "static void snd_stage(" not in src:
     marker = "static int target_bytes;"
     if marker not in src:
         raise SystemExit("nao encontrou declaracoes de estado do audio")
-    end = src.index("\\n", src.index(marker)) + 1
+    end = src.index("\n", src.index(marker)) + 1
     src = src[:end] + helper + src[end:]
 
 # Reativa a inicializacao RPC como no exemplo oficial do PS2SDK.
@@ -39,7 +39,7 @@ end += len("#endif")
 replacement = '''    snd_stage("0.3.6: CARREGANDO LIBSD");
     id = SifLoadModule("rom0:LIBSD", 0, NULL);
     if (id < 0) {
-        printf("arena: LIBSD da ROM falhou: %d\\\\n", id);
+        printf("arena: LIBSD da ROM falhou: %d\\n", id);
         snd_stage("ERRO AO CARREGAR LIBSD");
         snd_ok = 0;
         return;
@@ -79,7 +79,7 @@ src = src.replace('''        snd_ok = 0;
 # audsrv_available() mede espaco livre, nao capacidade total do ring buffer.
 # O codigo antigo usava esse valor como capacidade e podia abortar o audio.
 old = '''    ring_total = audsrv_available();
-    if (ring_total < CHUNK_BYTES * 2) { printf("arena: buffer de audio pequeno demais\\\\n"); return; }
+    if (ring_total < CHUNK_BYTES * 2) { printf("arena: buffer de audio pequeno demais\\n"); return; }
     target_bytes = CHUNK_BYTES * 4;
     if (target_bytes > ring_total / 2) target_bytes = ring_total / 2;
 
