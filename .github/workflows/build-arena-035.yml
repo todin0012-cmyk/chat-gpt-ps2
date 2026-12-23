@@ -3,8 +3,6 @@ on:
   push:
     branches:
       - arena-0.3.5-audio-init-fix
-    paths:
-      - '.github/workflows/build-arena-035.yml'
   workflow_dispatch:
 jobs:
   build:
