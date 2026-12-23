@@ -6,7 +6,7 @@ def patch(p,a,b):
  t=p.read_text()
  if a not in t: raise SystemExit("missing patch anchor: "+a[:70])
  p.write_text(t.replace(a,b,1))
-patch(s/'game.h','#define NUM_MAPS 4','#define NUM_MAPS 20')
+patch(s/'game.h','#define NUM_MAPS 4','#define NUM_MAPS 24')
 patch(s/'game.h','#define NUM_CHARS 5','#define NUM_CHARS 20')
 patch(s/'game.c','    { "VESPER", 4.9f, -11.4f, -10.8f, 0.88f, 5.5f, 6.0f, 35.0f, 26.0f, 135, 105, 220, "LAMINAS SOMBRIAS" },\n};','''    { "VESPER", 4.9f, -11.4f, -10.8f, 0.88f, 5.5f, 6.0f, 35.0f, 26.0f, 135, 105, 220, "LAMINAS SOMBRIAS" },
     { "AUREON",4.5f,-11.5f,-10.4f,1.00f,6.8f,6.8f,42,30,245,205,85,"ESPADA SOLAR" },
@@ -55,8 +55,8 @@ patch(s/'render.c','''    } else {                      /* jardim lunar: lua, pi
         for(i=0;i<9;i++){int x=i*80+10,k,y=190+(i*47)%70;gfx_rect(x+14,y,8,260,22,52,62);for(k=0;k<5;k++)gfx_rect(x+10-k*7,y+k*18,16+k*14,12,28,70,72);}
         skyline(460,58,30,7,14,36,48,0);motes(26,1,190,255,130,1);
     } else {
-        static const int pal[16][6]={{18,45,78,90,190,245},{72,25,65,225,105,175},{18,65,58,75,220,155},{70,35,20,245,150,55},{25,35,82,105,145,255},{55,22,28,245,90,65},{20,58,88,80,205,235},{68,48,18,230,195,75},{30,65,38,115,220,95},{65,28,75,205,125,235},{15,55,70,80,225,210},{75,32,42,255,145,120},{28,42,72,135,175,245},{55,48,30,225,205,135},{18,62,48,90,230,160},{68,25,35,245,110,95}};
-        int v=(map_id-4)&15,r=pal[v][3],gg=pal[v][4],bb=pal[v][5];
+        static const int pal[20][6]={{18,45,78,90,190,245},{72,25,65,225,105,175},{18,65,58,75,220,155},{70,35,20,245,150,55},{25,35,82,105,145,255},{55,22,28,245,90,65},{20,58,88,80,205,235},{68,48,18,230,195,75},{30,65,38,115,220,95},{65,28,75,205,125,235},{15,55,70,80,225,210},{75,32,42,255,145,120},{28,42,72,135,175,245},{55,48,30,225,205,135},{18,62,48,90,230,160},{68,25,35,245,110,95},{35,55,88,150,210,250},{85,58,22,255,185,70},{75,20,45,235,70,135},{25,60,90,125,215,250}};
+        int v=(map_id-4)%20,r=pal[v][3],gg=pal[v][4],bb=pal[v][5];
         for(i=0;i<7;i++){int x=(i*103+v*37)%700-30,h=75+((i*31+v*19)%125);gfx_rect(x,390-h,38,h,pal[v][0],pal[v][1],pal[v][2]);gfx_rect(x+7,390-h-12,24,12,pal[v][0]+12,pal[v][1]+12,pal[v][2]+12);}
         if(v%4==0){disc(500,105,48,r,gg,bb);for(i=0;i<7;i++)gfx_rect(70+i*82,185+(i%2)*24,52,7,r,gg,bb);}
         else if(v%4==1){for(i=0;i<9;i++){int x=i*78;gfx_rect(x,130+(i%3)*28,18,260,pal[v][0]+20,pal[v][1]+20,pal[v][2]+20);gfx_rect(x-9,130+(i%3)*28,36,9,r,gg,bb);}}
@@ -81,7 +81,7 @@ static void draw_map_select(const App *a)
 {
     int i; menu_bg(a->t); heading("SELECIONE A ARENA",28);
     for(i=0;i<NUM_MAPS;i++) {
-        float x=24+i*151.0f, y=115; int active=(i==a->map_cur);''','''static const char *const MAP_NAMES[NUM_MAPS]={"ILHA CREPUSCULO","RUINAS CELESTES","FORJA VULCANICA","JARDIM LUNAR","VALE DOS DRAGOES","CIDADE SUBMERSA","TEMPLO DO TROVAO","FLORESTA ESMERALDA","CASTELO DE GELO","DESERTO RUBRO","PORTO DAS NUVENS","CAVERNA CRISTAL","PICO DO FENIX","PANTANO SOMBRIO","OBSIDIANA NEGRA","ILHAS FLUTUANTES","TORRE DO TEMPO","COSTA DAS SEREIAS","VULCAO ANCESTRAL","SANTUARIO AURORA"};
+        float x=24+i*151.0f, y=115; int active=(i==a->map_cur);''','''static const char *const MAP_NAMES[NUM_MAPS]={"ILHA CREPUSCULO","RUINAS CELESTES","FORJA VULCANICA","JARDIM LUNAR","VALE DOS DRAGOES","CIDADE SUBMERSA","TEMPLO DO TROVAO","FLORESTA ESMERALDA","CASTELO DE GELO","DESERTO RUBRO","PORTO DAS NUVENS","CAVERNA CRISTAL","PICO DO FENIX","PANTANO SOMBRIO","OBSIDIANA NEGRA","ILHAS FLUTUANTES","TORRE DO TEMPO","COSTA DAS SEREIAS","VULCAO ANCESTRAL","SANTUARIO AURORA","TUNDRA DOS GIGANTES","RUINAS DO SOL","LABIRINTO RUBI","REINO DAS NUVENS"};
 static void draw_map_select(const App *a)
 {
     int i,first=(a->map_cur/4)*4; menu_bg(a->t); heading("SELECIONE A ARENA",28);
@@ -96,11 +96,11 @@ patch(s/'ui.c','''        if(i==0) { gfx_rect(x+12,y+118,112,12,95,160,90); gfx_
          gfx_rect(x+70,y+64,42,8,clampi(cr+35),clampi(cg+35),clampi(cb+35));gfx_rect(x+52,y+91,8,28,cr,cg,cb);
          gfx_rect(x+24+(v%4)*18,y+48,4,20,clampi(cr+50),clampi(cg+50),clampi(cb+50));}
         font_text_center(x+68,y+153,1.7f,MAP_NAMES[id],255,230,170);''')
-patch(s/'ui.c','font_text_center(CX,380,3,"ESQUERDA/DIREITA ESCOLHE   X CONFIRMA",220,225,255);','{char pg[24];strcpy(pg,"PAGINA ");font_int(first/4+1,pg+7);strcat(pg,"/5");font_text_center(CX,350,2,pg,180,210,255);}\n    font_text_center(CX,380,3,"ESQUERDA/DIREITA ESCOLHE   X CONFIRMA",220,225,255);')
+patch(s/'ui.c','font_text_center(CX,380,3,"ESQUERDA/DIREITA ESCOLHE   X CONFIRMA",220,225,255);','{char pg[24];strcpy(pg,"PAGINA ");font_int(first/4+1,pg+7);strcat(pg,"/6");font_text_center(CX,350,2,pg,180,210,255);}\n    font_text_center(CX,380,3,"ESQUERDA/DIREITA ESCOLHE   X CONFIRMA",220,225,255);')
 patch(s/'ui.c','"V0.4.0"','"V0.5.0"')
 # Add character-specific weapon head/shape cues while keeping the 0.4.1 fighter anatomy.
 patch(s/'render.c','if (id==1||id==3) {','if (id==1||id==3||id>=5) {')
 # update stale tests for 20-character and 20-map ranges
 patch(root/'tests/test_app.c','CHECK(a.sel[0] == 1 && a.sel[1] == 0, "CPU pegou personagem diferente");','CHECK(a.sel[0] != a.sel[1], "CPU pegou personagem diferente");')
 patch(root/'tests/test_app.c','if (a.cur < 0 || a.cur > 6) ok = 0;','if (a.scene == SC_MAP_SELECT) { if (a.map_cur < 0 || a.map_cur >= NUM_MAPS) ok = 0; } else if (a.cur < 0 || a.cur > 6) ok = 0;')
-print("Arena 0.5.0 expanded: 20 characters, 20 maps")
+print("Arena 0.5.0 expanded: 20 characters, 24 maps (4 originais + 20 novos)")
