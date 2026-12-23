@@ -25,8 +25,8 @@ jobs:
           python3 tests/test_v053.py "$SRC"
           cd "$SRC"
           sh scripts/test_host.sh
-          gcc -std=gnu99 -Wall -Wextra -O1 -Isrc -o build/test_v051 "$GITHUB_WORKSPACE/tests/test_v051.c" src/game.c -lm
-          ./build/test_v051
+          gcc -std=gnu99 -Wall -Wextra -O1 -Isrc -o build/test_v053 "$GITHUB_WORKSPACE/tests/test_v053.c" src/game.c -lm
+          ./build/test_v053
   ps2-build:
     runs-on: ubuntu-latest
     container: ps2dev/ps2dev:latest
@@ -60,8 +60,8 @@ jobs:
           set -euo pipefail
           cd "$SRC"
           sh scripts/test_host.sh > host-tests.log 2>&1 || { cat host-tests.log; exit 1; }
-          gcc -std=gnu99 -Wall -Wextra -O1 -Isrc -o build/test_v051 "$GITHUB_WORKSPACE/tests/test_v051.c" src/game.c -lm
-          ./build/test_v051 >> host-tests.log 2>&1
+          gcc -std=gnu99 -Wall -Wextra -O1 -Isrc -o build/test_v053 "$GITHUB_WORKSPACE/tests/test_v053.c" src/game.c -lm
+          ./build/test_v053 >> host-tests.log 2>&1
           cp host-tests.log /tmp/host-tests.log
       - name: Build ELF with sound
         run: |
