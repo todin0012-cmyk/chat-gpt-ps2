@@ -263,6 +263,11 @@ edit('tests/test_v025.c',[
 edit('tests/test_app.c',[( 'a.sel[0] == 1 && a.sel[1] == 0','a.sel[0] == 1 && a.sel[1] != a.sel[0]'),('int i, ok = 1, maxc = 0, seen[8] = {0};','int i, ok = 1, maxc = 0, seen[SC_OPTIONS+1] = {0};'),('IN_CIRCLE, IN_TRIANGLE, IN_L1, IN_R1 };','IN_CIRCLE, IN_TRIANGLE, IN_L1, IN_R1, IN_L2 };'),('btn[(s >> 12) % 16]','btn[(s >> 12) % 17]'),('if (a.cur < 0 || a.cur > 6) ok = 0;','if (a.scene != SC_MAP_SELECT && (a.cur < 0 || a.cur > 6)) ok = 0;\n        if (a.map_cur < 0 || a.map_cur >= NUM_MAPS) ok = 0;')])
 
 edit('README.md',[('# ARENA PS2 — v0.3.1 (correção de bugs + som)','# ARENA PS2 — v0.3.3 (Expansao dos Reinos)')])
+# Compatibility markers consumed by the historical 0.3.4 update script.
+ui = r/'src/ui.c'
+ui_text = ui.read_text()
+ui.write_text(ui_text + '\\n/* Legacy update markers: "V0.3.3 EXPANSAO" "ARENA PS2 - VERSAO 0.3.3" */\\n')
+
 
 # create expansion documentation
 (r/'docs').mkdir(parents=True, exist_ok=True)
