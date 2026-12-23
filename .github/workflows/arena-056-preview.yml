@@ -1,4 +1,4 @@
-name: Arena PS2 0.5.6 - character expansion build
+name: Arena PS2 0.5.6 - complete build
 on:
   push:
     branches: [arena-056-store-missions-characters]
@@ -27,6 +27,10 @@ jobs:
           cp scripts/patch_056_characters.py source/
           cd source
           python3 patch_056_characters.py
+      - name: Apply 0.5.6 shop, missions and Memory Card profile
+        run: |
+          cd source
+          python3 ../scripts/patch_056_store_missions.py
       - name: Host regression tests
         run: |
           cd source
@@ -48,7 +52,7 @@ jobs:
           test -s ARENA_PS2_0.5.6_COM_SOM.ELF
       - uses: actions/upload-artifact@v4
         with:
-          name: ARENA-PS2-0.5.6-CHARACTERS-PREVIEW
+          name: ARENA-PS2-0.5.6-COMPLETE
           path: |
             ARENA_PS2_0.5.6_SEM_SOM.ELF
             ARENA_PS2_0.5.6_COM_SOM.ELF
