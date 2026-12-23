@@ -272,3 +272,5 @@ edit('README.md',[('# ARENA PS2 — v0.3.1 (correção de bugs + som)','# ARENA 
 '''+(r/'docs/CHANGELOG.md').read_text())
 print('0.3.3 patch applied')
 # build-trigger: 0.3.3-expansion
+
+# trigger source artifact refresh for 0.3.4 development
