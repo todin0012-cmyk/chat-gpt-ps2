@@ -1,0 +1,1 @@
+Inspect 0.3.4 update script helper to adapt renderer patch safely.
