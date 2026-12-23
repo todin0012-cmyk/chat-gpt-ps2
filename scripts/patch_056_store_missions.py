@@ -95,3 +95,5 @@ edit("tests/test_app.c",'a.cur > 6','a.cur > 8')
 edit("src/app.c",'select_move(&a->sel[0], nav);','select_move(a,&a->sel[0], nav);')
 
 p=Path("src/app.c"); s=p.read_text(); s=s.replace("select_move(&a->sel[0], nav);","select_move(a,&a->sel[0], nav);"); p.write_text(s)
+
+edit("src/ui.c",'list(g_menu_items, g_menu_enabled, MENU_COUNT, a->cur, 152, 36, 3, a->t);','list(g_menu_items, g_menu_enabled, MENU_COUNT, a->cur, 132, 31, 2.7f, a->t);')
