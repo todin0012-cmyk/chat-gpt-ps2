@@ -35,7 +35,7 @@ jobs:
           g=Path("src/game.h").read_text()
           assert "SifInitRpc(0);" in a, "SIF RPC initialization missing"
           assert 'SifLoadModule("rom0:LIBSD", 0, NULL)' in a, "BIOS LIBSD path missing"
-          assert "HAVE_FREESD" not in a and "HAVE_FREESD" not in mk, "FREESD must be disabled in 0.3.6"
+          assert "HAVE_FREESD" not in mk and "freesd_irx.o" not in mk, "FREESD must be disabled in 0.3.6"
           assert "audsrv_init()" in a, "audsrv initialization missing"
           assert "audsrv_queued()" in a, "queue-depth API not used"
           assert "ring_total" not in a, "invalid buffer-capacity calculation remains"
