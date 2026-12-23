@@ -1,8 +1,8 @@
-name: Build Arena PS2 0.3.5 Audio Init Fix
+name: Build Arena PS2 0.3.6 Audio Init Fix
 on:
   push:
     branches:
-      - arena-0.3.5-audio-init-fix
+      - arena-0.3.6-audio-init-fix
   workflow_dispatch:
 jobs:
   build:
@@ -23,7 +23,7 @@ jobs:
           python3 scripts/add_arena_033_expansion.py "$ROOT"
           python3 scripts/add_arena_034_update.py "$ROOT"
           python3 scripts/fix_audio_init_034.py "$ROOT"
-          python3 scripts/fix_audio_init_035.py "$ROOT"
+          python3 scripts/fix_audio_init_036.py "$ROOT"
           cd "$ROOT"
           sh scripts/test_host.sh
           python3 - <<'PY'
@@ -33,8 +33,16 @@ jobs:
           assert "SifInitRpc(0);" not in a, "audio still reinitializes SIF RPC"
           assert "audsrv_init()" in a, "audio service initialization was removed"
           assert "SOUND" in m, "sound startup integration missing"
-          print("0.3.5 static audio startup checks: PASS")
+          print("0.3.6 static audio startup checks: PASS")
           PY
+      - name: Upload expanded source snapshot for diagnosis
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arena-PS2-0.3.6-source-inspection
+          path: |
+            buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE/src/
+            buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE/Makefile
+          if-no-files-found: error
       - name: Compile with PS2DEV and audio enabled
         run: |
           set -euxo pipefail
@@ -52,13 +60,13 @@ jobs:
             make V=1 SOUND=1
             ELF="$(find . -type f -iname "*.elf" -print -quit)"
             test -n "$ELF"
-            cp "$ELF" /workspace/ARENA_PS2_0.3.5_SOUND_GRAPHIC_FIX.ELF
-            file /workspace/ARENA_PS2_0.3.5_SOUND_GRAPHIC_FIX.ELF
-            test -s /workspace/ARENA_PS2_0.3.5_SOUND_GRAPHIC_FIX.ELF
+            cp "$ELF" /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF
+            file /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF
+            test -s /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF
           '
       - name: Upload ELF artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Arena-PS2-0.3.5-Sound-Graphic-Fix-ELF
-          path: ARENA_PS2_0.3.5_SOUND_GRAPHIC_FIX.ELF
+          name: Arena-PS2-0.3.6-Audio-Diagnostics-ELF
+          path: ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF
           if-no-files-found: error
