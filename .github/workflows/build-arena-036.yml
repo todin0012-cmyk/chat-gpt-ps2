@@ -57,7 +57,7 @@ jobs:
           docker run --rm -v "$PWD:/workspace" -w /workspace/buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE ubuntu:24.04 bash -lc '
             set -euxo pipefail
             apt-get update
-            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl make file libmpc3
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl make file binutils libmpc3
             export PS2DEV=/opt/ps2dev PS2SDK=/opt/ps2dev/ps2sdk GSKIT=/opt/ps2dev/gsKit
             mkdir -p "$PS2DEV"
             curl -fL --retry 3 https://github.com/ps2dev/ps2dev/releases/download/v2.0.0/ps2dev-ubuntu-latest.tar.gz -o /tmp/ps2dev.tar.gz
