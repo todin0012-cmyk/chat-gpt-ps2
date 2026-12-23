@@ -40,6 +40,7 @@ jobs:
           set -euxo pipefail
           ROOT=buildsrc/arena-ps2
           python3 scripts/add_arena_033_expansion_040.py "$ROOT"
+          python3 scripts/fix_generated_040.py "$ROOT"
           python3 scripts/fix_audio_init_040.py "$ROOT"
 
       - name: Run host tests twice and verify content/audio invariants
