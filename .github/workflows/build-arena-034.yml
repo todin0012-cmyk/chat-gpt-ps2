@@ -26,6 +26,7 @@ jobs:
           base64 -d scripts/add_arena_034_update.py.gz.b64 | gzip -dc > scripts/add_arena_034_update.py
           python3 scripts/add_arena_033_expansion.py buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE
           python3 scripts/add_arena_034_update.py buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE
+          python3 scripts/fix_audio_init_034.py buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE
           cd buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE
           sh scripts/test_host.sh
       - name: Compile with PS2DEV and enable audio
