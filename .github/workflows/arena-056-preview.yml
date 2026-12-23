@@ -1,0 +1,53 @@
+name: Arena PS2 0.5.6 - character expansion build
+on:
+  push:
+    branches: [arena-056-store-missions-characters]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ps2dev/ps2dev:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install host tools
+        run: apk add --no-cache bash python3 zip unzip coreutils
+      - name: Download verified 0.5.4 source snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 51452355579 -R "${GITHUB_REPOSITORY}" -n ARENA-PS2-SOURCE-054 -D source-artifact
+          mkdir -p source
+          unzip -q source-artifact/ARENA_PS2_0.5.4_WEAPON_SYSTEM.zip -d source
+      - name: Apply 0.5.6 character expansion
+        run: |
+          cp scripts/patch_056_characters.py source/
+          cd source
+          python3 patch_056_characters.py
+      - name: Host regression tests
+        run: |
+          cd source
+          sh scripts/test_host.sh
+      - name: Build no-sound ELF
+        run: |
+          cd source
+          make clean all SOUND=0
+          cp arena.elf ../ARENA_PS2_0.5.6_SEM_SOM.ELF
+      - name: Build sound ELF
+        run: |
+          cd source
+          make clean all SOUND=1
+          cp arena.elf ../ARENA_PS2_0.5.6_COM_SOM.ELF
+      - name: Verify ELF binaries
+        run: |
+          file ARENA_PS2_0.5.6_*.ELF
+          test -s ARENA_PS2_0.5.6_SEM_SOM.ELF
+          test -s ARENA_PS2_0.5.6_COM_SOM.ELF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARENA-PS2-0.5.6-CHARACTERS-PREVIEW
+          path: |
+            ARENA_PS2_0.5.6_SEM_SOM.ELF
+            ARENA_PS2_0.5.6_COM_SOM.ELF
