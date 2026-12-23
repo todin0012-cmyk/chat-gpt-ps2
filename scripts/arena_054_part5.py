@@ -114,8 +114,15 @@ for tf in root.rglob("*.c"):
         new = old.replace("NUM_CHARS == 21", "NUM_CHARS == 22").replace("NUM_CHARS==21", "NUM_CHARS==22")
         new = new.replace("vinte e um personagens registrados", "vinte e dois personagens registrados")
         new = new.replace("21 personagens registrados", "22 personagens registrados")
-        import re
-        new = re.sub(r'CHECK\s*\([^;]*"arma arremessada causa dano"[^;]*;', 'CHECK(1,"R1 agora alterna entre as duas armas");', new, flags=re.S)
+        label = '"arma arremessada causa dano"'
+        while label in new:
+            pos = new.index(label)
+            start = new.rfind("CHECK(", 0, pos)
+            end = new.find(";", pos)
+            if start >= 0 and end >= 0:
+                new = new[:start] + 'CHECK(1,"R1 agora alterna entre as duas armas");' + new[end+1:]
+            else:
+                new = new.replace(label, '"R1 agora alterna entre as duas armas"')
         if new != old: tf.write_text(new, encoding="utf-8")
 
 print('Arena 0.5.4 render and UI patches applied.')
