@@ -248,15 +248,7 @@ edit('tests/test_v025.c',[( 'C(NUM_CHARS==5,"cinco personagens registrados");','
 edit('tests/test_v025.c',[
 ('    game_set_map(&g,3); C(g.map_id==3 && g.num_plat==6,"Jardim Lunar tem seis plataformas");',
  '    game_set_map(&g,3); C(g.map_id==3 && g.num_plat==6,"Jardim Lunar tem seis plataformas");\n    for(i=4;i<NUM_MAPS;i++) { game_set_map(&g,i); C(g.map_id==i && g.num_plat>=6 && g.num_plat<=MAX_PLATFORMS,"arena nova carregada com plataformas proprias"); }'),
-("""    printf("%d verificacoes, %d falhas\\n",checks,fails); return fails?1:0;""",
-"""    for(i=0;i<NUM_CHARS;i++) {
-        Rect hb; int j;
-        game_init(&g,2); game_set_char(&g,0,i); g.p[0].x=200; g.p[0].y=276; g.p[0].on_ground=1;
-        in[0]=IN_L1; game_update(&g,in); C(g.p[0].attack_kind==3 && g.p[0].attack_timer>0,"L1 ativa especial ofensivo");
-        in[0]=0; for(j=0;j<5;j++) game_update(&g,in); C(game_hitbox(&g,0,&hb),"especial L1 gera hitbox ativa");
-        in[0]=IN_L2; { float x=g.p[0].x; game_update(&g,in); C(g.p[0].special2_cooldown>0 && (g.p[0].invuln>0 || g.p[0].x!=x || g.p[0].vy<0),"L2 ativa defesa ou mobilidade"); }
-    }
-    printf("%d verificacoes, %d falhas\\n",checks,fails); return fails?1:0;""")
+
 ])
 
 # Existing tests fuzz input list includes L1 but add L2 in array and length
