@@ -93,3 +93,5 @@ edit("tests/test_app.c",'a.cur > 6','a.cur > 8')
 
 # The character gallery and regular single-player selection both use the lock-aware selector.
 edit("src/app.c",'select_move(&a->sel[0], nav);','select_move(a,&a->sel[0], nav);')
+
+p=Path("src/app.c"); s=p.read_text(); s=s.replace("select_move(&a->sel[0], nav);","select_move(a,&a->sel[0], nav);"); p.write_text(s)
