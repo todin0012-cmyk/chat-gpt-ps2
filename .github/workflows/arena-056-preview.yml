@@ -13,13 +13,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install host tools
-        run: apk add --no-cache bash python3 zip unzip coreutils
+        run: apk add --no-cache bash python3 zip unzip coreutils curl
       - name: Download verified 0.5.4 source snapshot
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download 51452355579 -R "${GITHUB_REPOSITORY}" -n ARENA-PS2-SOURCE-054 -D source-artifact
+          curl -fL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/17712662114/zip" -o source-artifact.zip
           mkdir -p source
+          unzip -q source-artifact.zip -d source-artifact
           unzip -q source-artifact/ARENA_PS2_0.5.4_WEAPON_SYSTEM.zip -d source
       - name: Apply 0.5.6 character expansion
         run: |
