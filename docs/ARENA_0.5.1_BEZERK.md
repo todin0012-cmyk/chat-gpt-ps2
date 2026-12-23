@@ -16,3 +16,5 @@ Build automatizado registrado no Actions para gerar os dois ELFs.
 Correção do cadastro do personagem Bezerk aplicada antes da compilação.
 
 A renderização do Titã foi ajustada para a base gráfica melhorada da 0.5.0.
+
+Patch de cabeça e chifres do Bezerk alinhado ao renderizador 0.4.1.
