@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
       - name: Expand 0.5.0 baseline and add Bezerk
         run: |
           set -euo pipefail
@@ -34,7 +34,7 @@ jobs:
         run: apk add --no-cache zip unzip coreutils python3 make build-base
       - uses: actions/checkout@v4
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
       - name: Extract, preserve audio and apply Bezerk expansion
         run: |
           set -euo pipefail
