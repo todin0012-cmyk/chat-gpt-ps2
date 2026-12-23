@@ -37,8 +37,14 @@ if "static void snd_stage(" not in src:
     src = src[:end] + helper + src[end:]
 
 # Reativa a inicializacao RPC como no exemplo oficial do PS2SDK.
-src = src.replace("    /* RPC ja inicializado por pad_init(); nao reinicializar aqui. */",
-                  '    snd_stage("0.3.6: INICIANDO RPC");\n    SifInitRpc(0);', 1)
+if "    /* RPC ja inicializado por pad_init(); nao reinicializar aqui. */" in src:
+    src = src.replace("    /* RPC ja inicializado por pad_init(); nao reinicializar aqui. */",
+                      '    snd_stage("0.3.6: INICIANDO RPC");\n    SifInitRpc(0);', 1)
+elif "    SifInitRpc(0);" in src:
+    src = src.replace("    SifInitRpc(0);",
+                      '    snd_stage("0.3.6: INICIANDO RPC");\n    SifInitRpc(0);', 1)
+else:
+    raise SystemExit("nao encontrou ponto de inicializacao SIF RPC")
 
 # Remove o ramo FREESD, que era carregado automaticamente pelo ambiente de build.
 start = src.find("#ifdef HAVE_FREESD", src.find("void snd_init"))
@@ -119,7 +125,9 @@ audio.write_text(src)
 
 main = root / "src/main.c"
 m = main.read_text()
-m = m.replace("INICIANDO AUDIO 0.3.5...", "INICIANDO AUDIO 0.3.6...", 1)
+m = m.replace("INICIANDO AUDIO...", "INICIANDO AUDIO 0.3.6...", 1)
+if "INICIANDO AUDIO 0.3.6" not in m:
+    raise SystemExit("nao conseguiu atualizar marcador de versao na tela inicial")
 main.write_text(m)
 
 mk = root / "Makefile"
