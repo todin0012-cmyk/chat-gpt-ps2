@@ -2,7 +2,7 @@ name: Build Arena PS2 0.3.6 Audio Init Fix
 on:
   push:
     branches:
-      - arena-0.3.6-audio-init-fix
+      - arena-0.3.6-audio-diagnostics
   workflow_dispatch:
 jobs:
   build:
@@ -26,14 +26,22 @@ jobs:
           python3 scripts/fix_audio_init_036.py "$ROOT"
           cd "$ROOT"
           sh scripts/test_host.sh
+          sh scripts/test_host.sh
           python3 - <<'PY'
           from pathlib import Path
           a=Path("src/audio_ps2.c").read_text()
           m=Path("src/main.c").read_text()
-          assert "SifInitRpc(0);" not in a, "audio still reinitializes SIF RPC"
-          assert "audsrv_init()" in a, "audio service initialization was removed"
-          assert "SOUND" in m, "sound startup integration missing"
-          print("0.3.6 static audio startup checks: PASS")
+          mk=Path("Makefile").read_text()
+          g=Path("src/game.h").read_text()
+          assert "SifInitRpc(0);" in a, "SIF RPC initialization missing"
+          assert 'SifLoadModule("rom0:LIBSD", 0, NULL)' in a, "BIOS LIBSD path missing"
+          assert "HAVE_FREESD" not in a and "HAVE_FREESD" not in mk, "FREESD must be disabled in 0.3.6"
+          assert "audsrv_init()" in a, "audsrv initialization missing"
+          assert "audsrv_queued()" in a, "queue-depth API not used"
+          assert "ring_total" not in a, "invalid buffer-capacity calculation remains"
+          assert "INICIANDO AUDIO 0.3.6" in m, "version marker missing"
+          assert "NUM_CHARS 11" in g and "NUM_MAPS 10" in g, "0.3.3 content regression"
+          print("0.3.6 static audio/content checks: PASS")
           PY
       - name: Upload expanded source snapshot for diagnosis
         uses: actions/upload-artifact@v4
@@ -57,11 +65,17 @@ jobs:
             export PATH="$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin:$PATH"
             command -v mips64r5900el-ps2-elf-gcc
             make clean || true
+            make V=1 SOUND=0
+            test -s arena.elf
+            make clean
             make V=1 SOUND=1
             ELF="$(find . -type f -iname "*.elf" -print -quit)"
             test -n "$ELF"
             cp "$ELF" /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF
             file /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF
+            readelf -h /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF
+            strings /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF | grep -q "rom0:LIBSD"
+            strings /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF | grep -q "0.3.6: INICIANDO AUDSRV"
             test -s /workspace/ARENA_PS2_0.3.6_SOUND_GRAPHIC_FIX.ELF
           '
       - name: Upload ELF artifact
