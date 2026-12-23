@@ -1,0 +1,1 @@
+Retry with legacy version markers for 0.3.4 patch.
