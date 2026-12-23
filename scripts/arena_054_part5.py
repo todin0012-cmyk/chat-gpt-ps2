@@ -21,35 +21,19 @@ rep(p,'void render_character_ex(float x,float y,float scale,int char_id,int faci
 start='    /* Arsenal individual: cada lutador tem uma silhueta de arma diferente. */'
 end='\n}\nvoid render_character('
 t=p.read_text(encoding='utf-8'); a=t.index(start); b=t.index(end,a)
-weapon=r'''    /* Silhueta e classe visual reais da arma equipada. */
+weapon=r''    /* Armas distintas, com desenho economico para o GS do PS2. */
     if(armed && weapon_type!=WEAPON_NONE) {
-        float wa=po.swing<0?-1.12f:ang, ux=f*cosf(wa), uy=sinf(wa);
-        float tx=hx+ux*25.0f*s, ty=hy+uy*25.0f*s;
-        int wr=clampi(r+35),wg=clampi(g+35),wb=clampi(b+35);
-        if(weapon_type==WEAPON_BOW){
-            limb(hx+f*5*s,hy-14*s,hx+f*5*s,hy+14*s,2*s,wr,wg,wb);
-            limb(hx+f*7*s,hy-14*s,hx+f*19*s,hy,2*s,210,195,160); limb(hx+f*19*s,hy,hx+f*7*s,hy+14*s,2*s,210,195,160);
-            limb(hx+f*7*s,hy-14*s,hx+f*7*s,hy+14*s,1*s,235,225,195);
-        } else if(weapon_type==WEAPON_GUN || weapon_type==WEAPON_BLASTER){
-            box(hx+f*2*s,hy-4*s,17*s,8*s,weapon_type==WEAPON_GUN?65:45,weapon_type==WEAPON_GUN?75:95,weapon_type==WEAPON_GUN?88:145);
-            gfx_rect(hx+f*15*s,hy-2*s,7*s,4*s,wr,wg,wb); gfx_rect(hx+f*5*s,hy+3*s,4*s,6*s,70,55,45);
-            gfx_rect(hx+f*18*s,hy-5*s,3*s,3*s,240,220,130);
-        } else if(weapon_type==WEAPON_MAGIC){
-            limb(hx,hy,tx+ux*9*s,ty+uy*9*s,3*s,105,78,52); disc(tx+ux*9*s,ty+uy*9*s,7*s,wr,wg,wb);
-        } else if(weapon_type==WEAPON_SWORD){
-            limb(hx,hy,tx,ty,3.5f*s,195,210,225); gfx_rect(hx-4*s,hy-1*s,8*s,2*s,210,160,85); gfx_rect(tx-2*s,ty-2*s,4*s,4*s,245,250,255);
-        } else if(weapon_type==WEAPON_HAMMER || weapon_type==WEAPON_AXE){
-            limb(hx,hy,tx,ty,4*s,105,82,62); box(tx-8*s,ty-8*s,16*s,12*s,weapon_type==WEAPON_HAMMER?115:175,125,weapon_type==WEAPON_HAMMER?145:185); gfx_rect(tx-6*s,ty-10*s,12*s,3*s,wr,wg,wb);
-        } else if(weapon_type==WEAPON_SPEAR){
-            limb(hx,hy,tx+ux*17*s,ty+uy*17*s,3*s,150,125,85); limb(tx+ux*12*s,ty+uy*12*s,tx+ux*21*s,ty+uy*21*s,2*s,220,230,240);
-        } else if(weapon_type==WEAPON_SCYTHE || weapon_type==WEAPON_WHIP){
-            limb(hx,hy,tx,ty,3*s,125,95,65); limb(tx,ty,tx+f*12*s,ty-12*s,2.5f*s,wr,wg,wb); disc(tx+f*12*s,ty-12*s,3*s,wr,wg,wb);
-        } else if(weapon_type==WEAPON_DUAL){
-            limb(hx,hy,hx+f*19*s,hy-12*s,2.5f*s,215,225,240); limb(hx,hy+5*s,hx+f*18*s,hy+15*s,2.5f*s,215,225,240);
-        } else if(weapon_type==WEAPON_GAUNTLET){
-            box(hx-5*s,hy-4*s,12*s,10*s,wr,wg,wb); gfx_rect(hx+f*5*s,hy-2*s,7*s,5*s,240,220,170);
-        }
-    }'''
+        float wx=hx+f*7*s, wy=hy-5*s; int wr=clampi(r+35),wg=clampi(g+35),wb=clampi(b+35);
+        if(weapon_type==WEAPON_BOW) { gfx_rect(wx,wy-10*s,3*s,22*s,wr,wg,wb); gfx_rect(wx+4*s,wy-9*s,2*s,20*s,220,205,170); }
+        else if(weapon_type==WEAPON_GUN || weapon_type==WEAPON_BLASTER) { box(wx,wy-4*s,20*s,8*s,55,70,95); gfx_rect(wx+17*s,wy-2*s,7*s,4*s,wr,wg,wb); }
+        else if(weapon_type==WEAPON_MAGIC) { gfx_rect(wx,wy-15*s,3*s,30*s,125,90,55); disc(wx+4*s,wy-16*s,5*s,wr,wg,wb); }
+        else if(weapon_type==WEAPON_SWORD) { gfx_rect(wx,wy-17*s,3*s,28*s,210,220,235); gfx_rect(wx-3*s,wy+7*s,9*s,3*s,190,145,85); }
+        else if(weapon_type==WEAPON_HAMMER || weapon_type==WEAPON_AXE) { gfx_rect(wx,wy-12*s,4*s,25*s,105,82,62); gfx_rect(wx-6*s,wy-15*s,16*s,10*s,wr,wg,wb); }
+        else if(weapon_type==WEAPON_SPEAR) { gfx_rect(wx,wy-20*s,3*s,35*s,155,125,85); gfx_rect(wx-2*s,wy-23*s,7*s,6*s,220,230,240); }
+        else if(weapon_type==WEAPON_SCYTHE || weapon_type==WEAPON_WHIP) { gfx_rect(wx,wy-14*s,3*s,28*s,125,95,65); gfx_rect(wx+2*s,wy-17*s,12*s,4*s,wr,wg,wb); }
+        else if(weapon_type==WEAPON_DUAL) { gfx_rect(wx,wy-14*s,3*s,22*s,215,225,240); gfx_rect(wx+6*s,wy-9*s,3*s,22*s,215,225,240); }
+        else if(weapon_type==WEAPON_GAUNTLET) { gfx_rect(wx-3*s,wy-5*s,13*s,11*s,wr,wg,wb); }
+    }
 p.write_text(t[:a]+weapon+t[b:],encoding='utf-8')
 rep(p,'draw_fighter(x-12.0f,y-35.0f,1.85f,p->char_id,p->facing,p->palette,\n                     p->hitstun>0 && (g->frame/2)%2,0,po);','draw_titan(x-12.0f,y-35.0f,p->facing,p->hitstun>0 && (g->frame/2)%2); if(p->weapon_held) draw_transform_weapon(x-12.0f,y-35.0f,p->facing,p->weapon_type);')
 rep(p,'draw_fighter(x,y,1.0f,p->char_id,p->facing,p->palette,\n                     p->hitstun>0 && (g->frame/2)%2,p->weapon_held,po);','''if(p->char_id==21 && p->lycan_form) { draw_lycan(x-8.0f,y-12.0f,p->facing,p->hitstun>0 && (g->frame/2)%2); if(p->weapon_held) draw_transform_weapon(x-8.0f,y-12.0f,p->facing,p->weapon_type); }
@@ -101,18 +85,14 @@ rep(p,'    if (p->weapon_active) {\n        gfx_rect(p->weapon_x - p->weapon_vx*
 rep(p,'    draw_platforms(g);\n    for (i = 0; i < MAX_PLAYERS; i++)','''    draw_platforms(g);
     if(g->pickup_active && g->pickup_timer<=0) {
         int pulse=(g->frame/5)%2;
-        gfx_rect(g->pickup_x-3,g->pickup_y-3,26,26,245,190,85);
+        gfx_rect(g->pickup_x-2,g->pickup_y-2,24,24,245,190,85);
         gfx_rect(g->pickup_x,g->pickup_y,20,20,220,65,125);
-        gfx_rect(g->pickup_x+3,g->pickup_y+3,14,14,245,205,125);
-        gfx_rect(g->pickup_x+8,g->pickup_y+2,4,16,255,245,220);
-        gfx_rect(g->pickup_x+2,g->pickup_y+8,16,4,255,245,220);
-        gfx_rect(g->pickup_x+9,g->pickup_y-5-pulse,3,3,255,255,220);
+        gfx_rect(g->pickup_x+7,g->pickup_y+7,6,6,255,245,220);
     }
     for (i = 0; i < MAX_PLAYERS; i++)''')
 rep(p,'        if(p->char_id==20) font_text(x+66,y+21,2,p->bezerk_form?"TITÃ DESPERTO":(d>=20?"L1: DESPERTAR":"20: DESPERTAR"),p->bezerk_form?255:220,p->bezerk_form?120:190,90);','''        if(p->char_id==20) font_text(x+66,y+21,2,p->bezerk_form?"TITÃ DESPERTO":(d>=20?"L1: DESPERTAR":"20: DESPERTAR"),p->bezerk_form?255:220,p->bezerk_form?120:190,90);
-        if(p->char_id==21) font_text(x+66,y+21,2,p->lycan_form?"LOBISOMEM":"FORMA HUMANA",p->lycan_form?180:220,p->lycan_form?255:190,110);
-        if(p->weapon_held) font_text(x+105,y+39,1.5f,g_weapon_names[p->weapon_type],210,220,240);
-        else font_text(x+105,y+39,1.5f,"SEM ARMA",150,155,170);''')
+        if(p->char_id==21 && p->lycan_form) gfx_rect(x+66,y+21,10,4,160,220,130);
+        if(p->weapon_held) gfx_rect(x+105,y+39,12,5,210,220,240);''')
 rep(p,'static void draw_hud(const Game *g)\n{\n    int i,k;','static void draw_hud(const Game *g)\n{\n    int i;')
 rep(p,'            for(k=0;k<p->stocks&&k<8;k++) gfx_rect(x+108+k*13,y+39,9,6,c->r,c->g,c->b);','')
 rep(p,'    for(i=0;i<g->num_players;i++){\n        const Player *p=&g->p[i];','''    if(g->start_stocks>0) {
