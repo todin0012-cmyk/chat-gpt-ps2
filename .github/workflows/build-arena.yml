@@ -1,8 +1,8 @@
-name: Build Arena PS2 0.3.1 ELF
+name: Build Arena PS2 0.3.1 CORRIGIDO ELF
 on:
   push:
     paths:
-      - 'ARENA_PS2_0.3.1_BUGFIX_SOM.zip'
+      - 'ARENA_PS2_0.3.1_CORRIGIDO.zip'
       - '.github/workflows/build-arena.yml'
   workflow_dispatch:
 jobs:
@@ -14,12 +14,12 @@ jobs:
         run: |
           set -euxo pipefail
           mkdir -p buildsrc
-          unzip -q ARENA_PS2_0.3.1_BUGFIX_SOM.zip -d buildsrc
-          test -f buildsrc/ARENA_PS2_0.3.1_BUGFIX_SOM/CODIGO_FONTE/Makefile
+          unzip -q ARENA_PS2_0.3.1_CORRIGIDO.zip -d buildsrc
+          test -f buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE/Makefile
       - name: Compile with official PS2DEV toolchain
         run: |
           set -euxo pipefail
-          docker run --rm -v "$PWD:/workspace" -w /workspace/buildsrc/ARENA_PS2_0.3.1_BUGFIX_SOM/CODIGO_FONTE ubuntu:24.04 bash -lc '
+          docker run --rm -v "$PWD:/workspace" -w /workspace/buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE ubuntu:24.04 bash -lc '
             set -euxo pipefail
             apt-get update
             DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl make file libmpc3
@@ -46,6 +46,6 @@ jobs:
       - name: Upload PS2 ELF artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Arena-PS2-0.3.1-ELF
+          name: Arena-PS2-0.3.1-CORRIGIDO-ELF
           path: ARENA_PS2_0.3.1.ELF
           if-no-files-found: error
