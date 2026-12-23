@@ -107,4 +107,13 @@ rep(p,'    for(i=0;i<g->num_players;i++){\n        const Player *p=&g->p[i];',''
     for(i=0;i<g->num_players;i++){
         const Player *p=&g->p[i];''')
 rep(p,'font_text(70, 112, 2, "CIRCLE DODGE  R1 THROW  L1 L2 SPECIAL", 230, 230, 255);','font_text(70, 112, 2, "CIRCLE ESQUIVA  R1 TROCA ARMA  L1/L2 ESPECIAL", 230, 230, 255);')
+# Update the legacy host-test roster assertion to the expanded 22-fighter roster.
+for tf in root.rglob("*.c"):
+    if "test" in str(tf).lower():
+        old = tf.read_text(encoding="utf-8")
+        new = old.replace("NUM_CHARS == 21", "NUM_CHARS == 22").replace("NUM_CHARS==21", "NUM_CHARS==22")
+        new = new.replace("vinte e um personagens registrados", "vinte e dois personagens registrados")
+        new = new.replace("21 personagens registrados", "22 personagens registrados")
+        if new != old: tf.write_text(new, encoding="utf-8")
+
 print('Arena 0.5.4 render and UI patches applied.')
