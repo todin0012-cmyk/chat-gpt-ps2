@@ -99,3 +99,20 @@ p=Path("src/app.c"); s=p.read_text(); s=s.replace("select_move(&a->sel[0], nav);
 edit("src/ui.c",'list(g_menu_items, g_menu_enabled, MENU_COUNT, a->cur, 152, 36, 3, a->t);','list(g_menu_items, g_menu_enabled, MENU_COUNT, a->cur, 132, 31, 2.7f, a->t);')
 
 p=Path("tests/test_v056.c"); s=p.read_text().replace(chr(92)+chr(34),chr(34)); p.write_text(s)
+
+# PS2SDK newlib explicitly requires POSIX calls rather than direct fileXio RPC.
+Path("src/progress.c").write_text(r'''#include <string.h>
+#include "progress.h"
+#define PROFILE_MAGIC 0x41524E35u
+unsigned profile_checksum(const Profile*p){const unsigned*v=(const unsigned*)p;unsigned h=2166136261u,i;for(i=0;i<sizeof(Profile)/sizeof(unsigned)-1;i++){h^=v[i];h*=16777619u;}return h;}
+void profile_defaults(Profile*p){memset(p,0,sizeof(*p));p->magic=PROFILE_MAGIC;p->version=PROFILE_VERSION;p->coins=120;p->unlocked_chars=0x003FFFFFu;p->owned_items=1u;p->checksum=profile_checksum(p);}
+#ifdef __mips__
+#include <fcntl.h>
+#include <unistd.h>
+int profile_load(Profile*p){int fd,n;Profile t;fd=open("mc0:/ARENA5.DAT",O_RDONLY);if(fd<0){profile_defaults(p);return 0;}n=(int)read(fd,&t,sizeof(t));close(fd);if(n!=(int)sizeof(t)||t.magic!=PROFILE_MAGIC||t.version!=PROFILE_VERSION||t.checksum!=profile_checksum(&t)){profile_defaults(p);return 0;}*p=t;return 1;}
+int profile_save(const Profile*p){Profile t=*p;int fd,n;t.magic=PROFILE_MAGIC;t.version=PROFILE_VERSION;t.checksum=profile_checksum(&t);fd=open("mc0:/ARENA5.DAT",O_WRONLY|O_CREAT|O_TRUNC,0666);if(fd<0)return 0;n=(int)write(fd,&t,sizeof(t));close(fd);return n==(int)sizeof(t);}
+#else
+int profile_load(Profile*p){profile_defaults(p);return 0;}int profile_save(const Profile*p){(void)p;return 1;}
+#endif
+''')
+edit("Makefile",'EE_LIBS = -lgskit -ldmakit -lpad -lfileXio -lm','EE_LIBS = -lgskit -ldmakit -lpad -lm')
