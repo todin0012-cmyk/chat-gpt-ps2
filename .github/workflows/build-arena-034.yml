@@ -7,6 +7,7 @@ on:
       - 'scripts/add_arena_034_update.py.gz.b64'
       - '.github/workflows/build-arena-034.yml'
       - 'scripts/add_arena_033_expansion.py'
+      - 'scripts/fix_audio_init_034.py'
       - 'ARENA_PS2_0.3.1_CORRIGIDO.zip'
   workflow_dispatch:
 jobs:
