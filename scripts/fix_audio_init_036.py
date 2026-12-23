@@ -147,6 +147,7 @@ old = '''src/freesd_irx.c: $(FREESD_IRX)
 	$(BIN2C) $< $@ freesd_irx
 '''
 s = s.replace(old, "", 1)
+s = s.replace("src/freesd_irx.c src/freesd_irx.o ", "", 1)
 mk.write_text(s)
 
 print("0.3.6: LIBSD da ROM + SifInitRpc restaurado + marcadores por etapa + fila audsrv corrigida.")
