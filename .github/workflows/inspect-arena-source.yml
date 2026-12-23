@@ -1,0 +1,27 @@
+name: Inspect Arena PS2 source
+on:
+  push:
+    paths:
+      - '.github/workflows/inspect-arena-source.yml'
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source and package for review
+        run: |
+          set -euxo pipefail
+          mkdir -p buildsrc
+          unzip -q ARENA_PS2_0.3.1_CORRIGIDO.zip -d buildsrc
+          test -d buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE
+          tar -czf arena-source-review.tar.gz -C buildsrc/ARENA_PS2_0.3.1_CORRIGIDO CODIGO_FONTE
+          find buildsrc/ARENA_PS2_0.3.1_CORRIGIDO/CODIGO_FONTE -maxdepth 3 -type f -printf '%P\n' | sort > arena-source-file-list.txt
+      - name: Upload source review bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arena-PS2-source-review
+          path: |
+            arena-source-review.tar.gz
+            arena-source-file-list.txt
+          if-no-files-found: error
