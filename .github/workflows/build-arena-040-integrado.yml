@@ -1,0 +1,111 @@
+name: Arena PS2 0.4.0 - Content and Audio Integration
+
+on:
+  push:
+    branches:
+      - arena-0.4.0-content-audio-integration
+  workflow_dispatch:
+
+jobs:
+  integrate-test-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract Claude 0.4.0 source
+        run: |
+          set -euxo pipefail
+          test -s arena-ps2-0.4.0.zip
+          mkdir -p buildsrc
+          unzip -q arena-ps2-0.4.0.zip -d buildsrc
+          ROOT=buildsrc/arena-ps2
+          test -f "$ROOT/Makefile"
+          test -f "$ROOT/src/game.c"
+          test -f "$ROOT/src/audio_ps2.c"
+          test -f "$ROOT/src/audio_core.c"
+
+      - name: Restore 0.3.3 characters and arenas, then 0.3.4/0.3.6 systems
+        run: |
+          set -euxo pipefail
+          ROOT=buildsrc/arena-ps2
+          base64 -d scripts/add_arena_034_update.py.gz.b64 | gzip -dc > scripts/add_arena_034_update.py
+          python3 scripts/add_arena_033_expansion.py "$ROOT"
+          python3 scripts/add_arena_034_update.py "$ROOT"
+          python3 scripts/fix_audio_init_034.py "$ROOT"
+          python3 scripts/fix_audio_init_036.py "$ROOT"
+
+      - name: Run host tests twice and verify content/audio invariants
+        run: |
+          set -euxo pipefail
+          ROOT="$PWD/buildsrc/arena-ps2"
+          cd "$ROOT"
+          sh scripts/test_host.sh
+          sh scripts/test_host.sh
+          python3 - <<'PY'
+          from pathlib import Path
+          g=Path("src/game.h").read_text()
+          game=Path("src/game.c").read_text()
+          ui=Path("src/ui.c").read_text()
+          audio=Path("src/audio_ps2.c").read_text()
+          core=Path("src/audio_core.c").read_text()
+          main=Path("src/main.c").read_text()
+          mk=Path("Makefile").read_text()
+          assert "#define NUM_CHARS 12" in g, "Expected 12 selectable fighters (including Berserk)"
+          assert "#define NUM_MAPS 10" in g, "Expected all 10 arenas from the 0.3.3 expansion"
+          assert "BERSERK" in game.upper() or "BERSERK" in ui.upper() or "BERSEK" in game.upper() or "BERSEK" in ui.upper(), "Berserk character missing"
+          assert "NAVIO FANTASMA" in ui, "10-arena list missing final arena"
+          assert 'SifLoadModule("rom0:LIBSD", 0, NULL)' in audio, "PS2 BIOS LIBSD startup missing"
+          assert "SifInitRpc(0);" in audio, "RPC initialization missing"
+          assert "audsrv_init()" in audio, "audsrv init missing"
+          assert "audsrv_queued()" in audio, "Correct audsrv queue API missing"
+          assert "ring_total" not in audio, "Old invalid queue-capacity logic remains"
+          assert "audio_core_init" in core, "Audio core missing"
+          assert "INICIANDO AUDIO 0.3.6" in main, "Audio diagnostic stage marker missing"
+          assert "freesd_irx.o" not in mk and "HAVE_FREESD" not in mk, "FREESD should remain disabled in 0.3.6 recovery"
+          print("0.4.0 content/audio invariants: PASS")
+          PY
+          cd "$GITHUB_WORKSPACE"
+          zip -qr Arena-PS2-0.4.0-INTEGRADO-SOURCE.zip buildsrc/arena-ps2
+
+      - name: Upload integrated source snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arena-PS2-0.4.0-Integrated-Source
+          path: Arena-PS2-0.4.0-INTEGRADO-SOURCE.zip
+          if-no-files-found: error
+
+      - name: Compile PS2 ELF with audio enabled
+        run: |
+          set -euxo pipefail
+          docker run --rm -v "$PWD:/workspace" -w /workspace/buildsrc/arena-ps2 ubuntu:24.04 bash -lc '
+            set -euxo pipefail
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl make file binutils libmpc3
+            export PS2DEV=/opt/ps2dev PS2SDK=/opt/ps2dev/ps2sdk GSKIT=/opt/ps2dev/gsKit
+            mkdir -p "$PS2DEV"
+            curl -fL --retry 3 https://github.com/ps2dev/ps2dev/releases/download/v2.0.0/ps2dev-ubuntu-latest.tar.gz -o /tmp/ps2dev.tar.gz
+            tar -xzf /tmp/ps2dev.tar.gz --strip-components 1 -C "$PS2DEV"
+            export PATH="$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin:$PATH"
+            command -v mips64r5900el-ps2-elf-gcc
+            make clean || true
+            make V=1 SOUND=0
+            test -s arena.elf
+            make clean
+            make V=1 SOUND=1
+            ELF="$(find . -type f -iname "*.elf" -print -quit)"
+            test -n "$ELF"
+            cp "$ELF" /workspace/ARENA_PS2_0.4.0_INTEGRADO.ELF
+            file /workspace/ARENA_PS2_0.4.0_INTEGRADO.ELF
+            readelf -h /workspace/ARENA_PS2_0.4.0_INTEGRADO.ELF
+            strings /workspace/ARENA_PS2_0.4.0_INTEGRADO.ELF > /tmp/arena40-strings.txt
+            grep -q "rom0:LIBSD" /tmp/arena40-strings.txt
+            grep -q "0.3.6: INICIANDO AUDSRV" /tmp/arena40-strings.txt
+            test -s /workspace/ARENA_PS2_0.4.0_INTEGRADO.ELF
+          '
+
+      - name: Upload compiled ELF
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arena-PS2-0.4.0-Integrado-ELF
+          path: ARENA_PS2_0.4.0_INTEGRADO.ELF
+          if-no-files-found: error
