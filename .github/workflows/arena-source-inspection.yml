@@ -1,0 +1,43 @@
+name: Arena PS2 - Source extraction and inspection
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'arena-ps2-0.4.0.zip'
+      - '.github/workflows/arena-source-inspection.yml'
+  workflow_dispatch:
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Extract and inventory source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s arena-ps2-0.4.0.zip
+          mkdir -p inspection/source
+          unzip -q arena-ps2-0.4.0.zip -d inspection/source
+          find inspection/source -type f -printf '%p (%s bytes)\n' | sort > inspection/FILE_MANIFEST.txt
+          ROOT="$(find inspection/source -name Makefile -type f -print -quit | xargs -r dirname)"
+          if [ -n "$ROOT" ]; then
+            printf '%s\n' "$ROOT" > inspection/SOURCE_ROOT.txt
+            find "$ROOT" -maxdepth 4 -type f \( -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.hpp' -o -name 'Makefile' \) -print | sort > inspection/SOURCE_FILES.txt
+            grep -RInE 'sprite|texture|model|anim|draw|render|player|fighter|attack|audio|sound|pcm|spu' "$ROOT" --include='*.c' --include='*.h' --include='*.cpp' --include='*.hpp' > inspection/CODE_INDEX.txt || true
+            find "$ROOT" -type f \( -iname '*audio*' -o -iname '*sound*' \) -print0 | sort -z | xargs -0 -r sha256sum > inspection/AUDIO_SHA256.txt
+            if [ -f "$ROOT/Makefile" ]; then sed -n '1,260p' "$ROOT/Makefile" > inspection/MAKEFILE.txt; fi
+          else
+            echo 'No Makefile found in archive' > inspection/NO_MAKEFILE.txt
+          fi
+          cp arena-ps2-0.4.0.zip inspection/
+          (cd inspection && zip -qr ../Arena-PS2-0.4.0-Source-Inspection.zip .)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Arena-PS2-0.4.0-Source-Inspection
+          path: Arena-PS2-0.4.0-Source-Inspection.zip
+          if-no-files-found: error
+          retention-days: 14
