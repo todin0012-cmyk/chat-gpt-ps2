@@ -68,7 +68,7 @@ jobs:
           assert "for (guard = 0; guard < 2; guard++)" in audio, "Audio queue must be bounded"
           assert "ring_total" not in audio, "Old invalid queue-capacity logic remains"
           assert "audio_core_init" in core, "Audio core missing"
-          assert "0.3.6: INICIANDO AUDSRV" in audio, "Audio diagnostic stage marker missing"
+          assert "INICIANDO AUDIO 0.4.0" in main, "Audio initialization stage marker missing"
           print("0.4.0 content/audio invariants: PASS")
           PY
           cd "$GITHUB_WORKSPACE"
