@@ -11,6 +11,16 @@ src = audio.read_text()
 # carrega audsrv e so entao chama audsrv_init. Nao usa FREESD.
 if '#include "gfx.h"' not in src:
     src = src.replace('#include "audio.h"', '#include "audio.h"\n#include "gfx.h"\n#include "font.h"')
+
+# Remove declarations of the optional FREESD module; 0.3.6 uses BIOS LIBSD.
+fre_block = """#ifdef HAVE_FREESD
+extern unsigned char freesd_irx[];
+extern unsigned int  size_freesd_irx;
+#endif
+"""
+if fre_block in src:
+    src = src.replace(fre_block, "", 1)
+
 helper = '''
 static void snd_stage(const char *message)
 {
