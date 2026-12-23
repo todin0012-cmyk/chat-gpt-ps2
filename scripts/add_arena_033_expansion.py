@@ -245,7 +245,7 @@ edit('tests/test_v025.c',[( 'C(NUM_CHARS==5,"cinco personagens registrados");','
 edit('tests/test_v025.c',[
 ('    game_set_map(&g,3); C(g.map_id==3 && g.num_plat==6,"Jardim Lunar tem seis plataformas");',
  '    game_set_map(&g,3); C(g.map_id==3 && g.num_plat==6,"Jardim Lunar tem seis plataformas");\n    for(i=4;i<NUM_MAPS;i++) { game_set_map(&g,i); C(g.map_id==i && g.num_plat>=6 && g.num_plat<=MAX_PLATFORMS,"arena nova carregada com plataformas proprias"); }'),
-("""    printf("%d verificacoes, %d falhas\n",checks,fails); return fails?1:0;""",
+("""    printf("%d verificacoes, %d falhas\\n",checks,fails); return fails?1:0;""",
 """    for(i=0;i<NUM_CHARS;i++) {
         Rect hb; int j;
         game_init(&g,2); game_set_char(&g,0,i); g.p[0].x=200; g.p[0].y=276; g.p[0].on_ground=1;
