@@ -7,5 +7,5 @@
 - Arcos, metralhadoras, blasters e cajados usam projéteis; armas corpo a corpo têm alcances e impactos próprios.
 - Partidas com vidas têm relógio de 3 minutos. Ao zerar, vence quem tiver mais KOs; empate é decidido pelo menor dano.
 - Bezerk mantém a arma equipada ao virar Titã. O Titã e Luphor têm silhuetas de transformação próprias, não apenas sprites ampliados.
-- HUD e menu de seleção reorganizados; os pares de armas aparecem no painel do personagem.
+- HUD e menu de seleção reorganizados para caber o elenco ampliado e manter o custo gráfico baixo; a arma equipada aparece no lutador.
 - Áudio original preservado; a CI gera dois ELFs, com e sem som.
