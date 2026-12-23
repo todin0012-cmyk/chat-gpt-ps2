@@ -40,7 +40,7 @@ jobs:
           set -euxo pipefail
           ROOT=buildsrc/arena-ps2
           python3 scripts/add_arena_033_expansion_040.py "$ROOT"
-          python3 scripts/fix_audio_init_036.py "$ROOT"
+          python3 scripts/fix_audio_init_040.py "$ROOT"
 
       - name: Run host tests twice and verify content/audio invariants
         run: |
@@ -64,7 +64,7 @@ jobs:
           assert 'SifLoadModule("rom0:LIBSD", 0, NULL)' in audio, "PS2 BIOS LIBSD startup missing"
           assert "SifInitRpc(0);" in audio, "RPC initialization missing"
           assert "audsrv_init()" in audio, "audsrv init missing"
-          assert "audsrv_queued()" in audio, "Correct audsrv queue API missing"
+          assert "for (guard = 0; guard < 2; guard++)" in audio, "Audio queue must be bounded"
           assert "ring_total" not in audio, "Old invalid queue-capacity logic remains"
           assert "audio_core_init" in core, "Audio core missing"
           assert "0.3.6: INICIANDO AUDSRV" in audio, "Audio diagnostic stage marker missing"
