@@ -72,7 +72,7 @@ rep(p,'''            if(p->special==1){
                 if(p->char_id==6||p->char_id==13||p->char_id==17) p->vy=-2.0f;
             }''',
 '''            if(p->char_id==20 && p->bezerk_form) {
-                p->attack_timer=36; p->hit_mask=0; p->special_cd=p->special==1?115:190;
+                p->attack_timer=30; p->hit_mask=0; p->special_cd=p->special==1?115:190;
                 if(p->special==1) { p->vx=(float)p->facing*14.0f; p->vy=-1.5f; }
                 else { p->vx*=.12f; p->vy=p->on_ground?-5.5f:-2.0f; }
             } else if(p->special==1) {
