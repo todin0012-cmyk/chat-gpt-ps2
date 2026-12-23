@@ -4,12 +4,7 @@ on:
     branches:
       - arena-0.3.5-audio-init-fix
     paths:
-      - 'scripts/add_arena_034_update.py.gz.b64'
-      - 'scripts/add_arena_033_expansion.py'
-      - 'scripts/fix_audio_init_034.py'
-      - 'scripts/fix_audio_init_035.py'
       - '.github/workflows/build-arena-035.yml'
-      - 'ARENA_PS2_0.3.1_CORRIGIDO.zip'
   workflow_dispatch:
 jobs:
   build:
