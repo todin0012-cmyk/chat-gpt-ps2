@@ -21,7 +21,7 @@ rep(p,'void render_character_ex(float x,float y,float scale,int char_id,int faci
 start='    /* Arsenal individual: cada lutador tem uma silhueta de arma diferente. */'
 end='\n}\nvoid render_character('
 t=p.read_text(encoding='utf-8'); a=t.index(start); b=t.index(end,a)
-weapon=r''    /* Armas distintas, com desenho economico para o GS do PS2. */
+weapon=r'''    /* Armas distintas, com desenho economico para o GS do PS2. */
     if(armed && weapon_type!=WEAPON_NONE) {
         float wx=hx+f*7*s, wy=hy-5*s; int wr=clampi(r+35),wg=clampi(g+35),wb=clampi(b+35);
         if(weapon_type==WEAPON_BOW) { gfx_rect(wx,wy-10*s,3*s,22*s,wr,wg,wb); gfx_rect(wx+4*s,wy-9*s,2*s,20*s,220,205,170); }
@@ -33,7 +33,7 @@ weapon=r''    /* Armas distintas, com desenho economico para o GS do PS2. */
         else if(weapon_type==WEAPON_SCYTHE || weapon_type==WEAPON_WHIP) { gfx_rect(wx,wy-14*s,3*s,28*s,125,95,65); gfx_rect(wx+2*s,wy-17*s,12*s,4*s,wr,wg,wb); }
         else if(weapon_type==WEAPON_DUAL) { gfx_rect(wx,wy-14*s,3*s,22*s,215,225,240); gfx_rect(wx+6*s,wy-9*s,3*s,22*s,215,225,240); }
         else if(weapon_type==WEAPON_GAUNTLET) { gfx_rect(wx-3*s,wy-5*s,13*s,11*s,wr,wg,wb); }
-    }
+    }'''
 p.write_text(t[:a]+weapon+t[b:],encoding='utf-8')
 rep(p,'draw_fighter(x-12.0f,y-35.0f,1.85f,p->char_id,p->facing,p->palette,\n                     p->hitstun>0 && (g->frame/2)%2,0,po);','draw_titan(x-12.0f,y-35.0f,p->facing,p->hitstun>0 && (g->frame/2)%2); if(p->weapon_held) draw_transform_weapon(x-12.0f,y-35.0f,p->facing,p->weapon_type);')
 rep(p,'draw_fighter(x,y,1.0f,p->char_id,p->facing,p->palette,\n                     p->hitstun>0 && (g->frame/2)%2,p->weapon_held,po);','''if(p->char_id==21 && p->lycan_form) { draw_lycan(x-8.0f,y-12.0f,p->facing,p->hitstun>0 && (g->frame/2)%2); if(p->weapon_held) draw_transform_weapon(x-8.0f,y-12.0f,p->facing,p->weapon_type); }
