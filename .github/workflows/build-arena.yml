@@ -1,0 +1,51 @@
+name: Build Arena PS2 0.3.1 ELF
+on:
+  push:
+    paths:
+      - 'ARENA_PS2_0.3.1_BUGFIX_SOM.zip'
+      - '.github/workflows/build-arena.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract Arena 0.3.1
+        run: |
+          set -euxo pipefail
+          mkdir -p buildsrc
+          unzip -q ARENA_PS2_0.3.1_BUGFIX_SOM.zip -d buildsrc
+          test -f buildsrc/ARENA_PS2_0.3.1_BUGFIX_SOM/CODIGO_FONTE/Makefile
+      - name: Compile with official PS2DEV toolchain
+        run: |
+          set -euxo pipefail
+          docker run --rm -v "$PWD:/workspace" -w /workspace/buildsrc/ARENA_PS2_0.3.1_BUGFIX_SOM/CODIGO_FONTE ubuntu:24.04 bash -lc '
+            set -euxo pipefail
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates curl make file libmpc3
+            export PS2DEV=/opt/ps2dev
+            export PS2SDK="$PS2DEV/ps2sdk"
+            export GSKIT="$PS2DEV/gsKit"
+            mkdir -p "$PS2DEV"
+            curl -fL --retry 3 https://github.com/ps2dev/ps2dev/releases/download/v2.0.0/ps2dev-ubuntu-latest.tar.gz -o /tmp/ps2dev.tar.gz
+            tar -xzf /tmp/ps2dev.tar.gz --strip-components 1 -C "$PS2DEV"
+            export PATH="$PS2DEV/bin:$PS2DEV/ee/bin:$PS2DEV/iop/bin:$PS2DEV/dvp/bin:$PS2SDK/bin:$PATH"
+            command -v mips64r5900el-ps2-elf-gcc
+            echo "=== Arena Makefile ==="
+            cat Makefile
+            echo "=== Build ==="
+            make clean || true
+            make V=1
+            find . -type f -iname "*.elf" -print
+            ELF="$(find . -type f -iname "*.elf" -print -quit)"
+            test -n "$ELF"
+            cp "$ELF" /workspace/ARENA_PS2_0.3.1.ELF
+            file /workspace/ARENA_PS2_0.3.1.ELF
+            test -s /workspace/ARENA_PS2_0.3.1.ELF
+          '
+      - name: Upload PS2 ELF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Arena-PS2-0.3.1-ELF
+          path: ARENA_PS2_0.3.1.ELF
+          if-no-files-found: error
