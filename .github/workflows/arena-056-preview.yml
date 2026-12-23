@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install host tools
-        run: apk add --no-cache bash python3 zip unzip coreutils curl
+        run: apk add --no-cache bash python3 zip unzip coreutils curl build-base
       - name: Download verified 0.5.4 source snapshot
         env:
           GH_TOKEN: ${{ github.token }}
