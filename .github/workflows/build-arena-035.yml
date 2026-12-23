@@ -40,7 +40,7 @@ jobs:
           assert "audsrv_queued()" in a, "queue-depth API not used"
           assert "ring_total" not in a, "invalid buffer-capacity calculation remains"
           assert "INICIANDO AUDIO 0.3.6" in m, "version marker missing"
-          assert "NUM_CHARS 11" in g and "NUM_MAPS 10" in g, "0.3.3 content regression"
+          assert "NUM_CHARS 12" in g and "NUM_MAPS 10" in g, "0.3.3 content regression"
           print("0.3.6 static audio/content checks: PASS")
           PY
       - name: Upload expanded source snapshot for diagnosis
