@@ -103,4 +103,8 @@ patch(s/'render.c','if (id==1||id==3) {','if (id==1||id==3||id>=5) {')
 # update stale tests for 20-character and 20-map ranges
 patch(root/'tests/test_app.c','CHECK(a.sel[0] == 1 && a.sel[1] == 0, "CPU pegou personagem diferente");','CHECK(a.sel[0] != a.sel[1], "CPU pegou personagem diferente");')
 patch(root/'tests/test_app.c','if (a.cur < 0 || a.cur > 6) ok = 0;','if (a.scene == SC_MAP_SELECT) { if (a.map_cur < 0 || a.map_cur >= NUM_MAPS) ok = 0; } else if (a.cur < 0 || a.cur > 6) ok = 0;')
+patch(root/'tests/test_v025.c','C(NUM_CHARS==5,"cinco personagens registrados");','C(NUM_CHARS==20,"vinte personagens registrados");')
+patch(root/'tests/test_v025.c','for(i=2;i<5;i++)','for(i=2;i<NUM_CHARS;i++)')
+patch(root/'tests/test_v025.c','    for(i=0;i<NUM_CHARS;i++) { game_set_char(&g,0,i); C(g.p[0].char_id==i && g_chars[i].name[0]!=0,"personagem selecionavel"); }','''    for(i=0;i<NUM_CHARS;i++) { game_set_char(&g,0,i); C(g.p[0].char_id==i && g_chars[i].name[0]!=0,"personagem selecionavel"); }
+    for(i=4;i<NUM_MAPS;i++){game_set_map(&g,i);C(g.map_id==i && g.num_plat>=4 && g.num_plat<=MAX_PLATFORMS,"mapa novo selecionavel");}''')
 print("Arena 0.5.0 expanded: 20 characters, 24 maps (4 originais + 20 novos)")
