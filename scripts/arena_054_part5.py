@@ -13,12 +13,8 @@ rep(p,`        if(i!=20){
         }`,'')
 rep(p,'int row=i/7,col=i%7;','int row=i/7,col=i%7;')
 rep(p,'    for(i=0;i<4;i++){float xx=x+48+i*(w-58)/4.0f;font_text(xx,y+27,1.5f,labels[i],190,195,205);bar(xx,y+43,(w-72)/4.0f,v[i],c->r,c->g,c->b);}','''    for(i=0;i<4;i++){float xx=x+48+i*(w-58)/4.0f;font_text(xx,y+27,1.5f,labels[i],190,195,205);bar(xx,y+43,(w-72)/4.0f,v[i],c->r,c->g,c->b);}
-    font_text(x+48,y+54,1.3f,g_weapon_names[g_weapon_pairs[ch][0]],210,220,235); font_text(x+48+w*.48f,y+54,1.3f,g_weapon_names[g_weapon_pairs[ch][1]],210,220,235);''')
-rep(p,'gfx_rect(x+34,y+22,16,27,clampi(c->r/2),clampi(c->g/2),clampi(c->b/2));\n        gfx_rect(x+35,y+12,14,13,c->r,c->g,c->b);\n        gfx_rect(x+32,y+24,5,13,clampi(c->r+25),clampi(c->g+25),clampi(c->b+25));\n        gfx_rect(x+47,y+24,5,13,clampi(c->r+25),clampi(c->g+25),clampi(c->b+25));','''gfx_rect(x+40,y+20,16,21,clampi(c->r/2),clampi(c->g/2),clampi(c->b/2));
-        gfx_rect(x+41,y+10,14,13,c->r,c->g,c->b);
-        gfx_rect(x+38,y+21,5,11,clampi(c->r+25),clampi(c->g+25),clampi(c->b+25));
-        gfx_rect(x+53,y+21,5,11,clampi(c->r+25),clampi(c->g+25),clampi(c->b+25));''')
-rep(p,'font_text_center(x+cw/2,y+58,1.8f,c->name,c->r,c->g,c->b);\n        gfx_rect(x+8,y+ch-8,cw-16,2,45+pulse/4,48+pulse/5,58+pulse/6);','font_text_center(x+cw/2,y+46,1.8f,c->name,c->r,c->g,c->b);\n        gfx_rect(x+8,y+ch-7,cw-16,2,45+pulse/4,48+pulse/5,58+pulse/6);')
+rep(p,'gfx_rect(x+34,y+22,16,27,clampi(c->r/2),clampi(c->g/2),clampi(c->b/2));\n        gfx_rect(x+35,y+12,14,13,c->r,c->g,c->b);\n        gfx_rect(x+32,y+24,5,13,clampi(c->r+25),clampi(c->g+25),clampi(c->b+25));\n        gfx_rect(x+47,y+24,5,13,clampi(c->r+25),clampi(c->g+25),clampi(c->b+25));','''gfx_rect(x+40,y+20,16,21,clampi(c->r/2),clampi(c->g/2),clampi(c->b/2));\n        gfx_rect(x+41,y+10,14,13,c->r,c->g,c->b);''')
+rep(p,'font_text_center(x+cw/2,y+58,1.8f,c->name,c->r,c->g,c->b);\n        gfx_rect(x+8,y+ch-8,cw-16,2,45+pulse/4,48+pulse/5,58+pulse/6);','font_text_center(x+cw/2,y+46,1.8f,c->name,c->r,c->g,c->b);')
 rep(p,'int sel=a->sel[k],row=sel/7,col=sel%7;','int sel=a->sel[k],row=sel/7,col=sel%7;')
 rep(p,'font_text(x+4,y-15,2.5f,k?"P2":"P1",r,g,b);','font_text(x+4,y-12,2.5f,k?"P2":"P1",r,g,b);')
 rep(p,'"V0.5.2"','"V0.5.4"',1)
