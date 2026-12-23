@@ -90,3 +90,6 @@ edit("tests/test_app.c",'tap0(&a,IN_MENU_DOWN); tap0(&a,IN_JUMP); CHECK(a.scene=
 edit("tests/test_app.c",'maxc = 0, seen[8] = {0};','maxc = 0, seen[16] = {0};')
 edit("tests/test_app.c",'a.scene > SC_OPTIONS','a.scene > SC_MISSIONS')
 edit("tests/test_app.c",'a.cur > 6','a.cur > 8')
+
+# The character gallery and regular single-player selection both use the lock-aware selector.
+edit("src/app.c",'select_move(&a->sel[0], nav);','select_move(a,&a->sel[0], nav);')
